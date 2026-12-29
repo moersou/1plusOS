@@ -1,7 +1,7 @@
 import { jstDay } from './jst'
 import { sky, skyMode } from './sky'
 
-/** the look follows the sun over Asakusa (sky.ts); setting it pins Paper or Screen */
+/** the look follows the sun over Chongqing (sky.ts); setting it pins Paper or Screen */
 export const isDark = computed<boolean>({
   get: () => typeof window !== 'undefined' && sky.value.dark,
   set: (v) => {
@@ -58,7 +58,7 @@ export function toggleDark(event: MouseEvent) {
     })
 }
 
-/** A date the Machine's way, the Tokyo day in full (2026-12-06); `12-06` only under a head that already gives the year */
+/** A date the Machine's way, the Beijing day in full (2026-12-06); `12-06` only under a head that already gives the year */
 export function formatDate(d: string | Date, underYear = false) {
   const day = jstDay(d)
   return underYear

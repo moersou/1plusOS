@@ -1,4 +1,4 @@
-// The home's desk in three.js: the objects of the sections on a desk by a window, lit by the sky over Asakusa. It draws only
+// The home's desk in three.js: the objects of the sections on a desk by a window, lit by the sky over Chongqing. It draws only
 // when something changes (invalidate), keeps a pace for what moves by itself, and stops when it is off screen or the
 // tab is hidden, the heyanpo way. Loaded by DeskScene.vue in its own chunk, after the first picture of the page.
 import type { Material, Object3D, Texture } from 'three'
@@ -39,7 +39,7 @@ export interface DeskOptions {
   onGlow: (g: { x: number, y: number, r: number }[]) => void
   /** the sky it starts under; setSky moves it after */
   sky: Pick<Sky, 'at'>
-  /** the rewind: 0 to 1 while it runs, the time in Tokyo it shows (HH:MM), and how dark the room is (0 to 1) */
+  /** the rewind: 0 to 1 while it runs, the time in Beijing it shows (HH:MM), and how dark the room is (0 to 1) */
   onRewind: (k: number, jst: string, dark: number) => void
   /** the lamp was switched, and once at the start: whether it is on */
   onLamp?: (on: boolean) => void

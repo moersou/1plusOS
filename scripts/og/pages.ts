@@ -40,7 +40,6 @@ const SECTIONS: Record<string, { name: string, glyph: string, cmd?: string, note
   },
   '/daily': { name: 'Daily', glyph: 'daily' },
   '/photos': { name: 'Photos', glyph: 'photos' },
-  '/projects': { name: 'Projects', glyph: 'projects' },
   '/media': { name: 'Media', glyph: 'media' },
   '/friends': { name: 'Friends', glyph: 'friends' },
   '/house': {
@@ -141,7 +140,7 @@ export function ogMeta(page: OgPage, title: string) {
       ? ''
       : page.route}`
   const meta: Record<string, string>[] = [
-    { property: 'og:site_name', content: 'pseudoyu' },
+    { property: 'og:site_name', content: 'Neil' },
     {
       property: 'og:type',
       content: page.card.kind === 'post'
@@ -156,7 +155,7 @@ export function ogMeta(page: OgPage, title: string) {
     { property: 'og:image:alt', content: title },
     { name: 'twitter:image', content: `${SITE}${page.image}` },
     { name: 'twitter:card', content: 'summary_large_image' },
-    { name: 'twitter:site', content: '@pseudo_yu' },
+    { name: 'twitter:site', content: '@moersou' },
   ]
   if (url)
     meta.push({ property: 'og:url', content: url })
@@ -168,7 +167,7 @@ export function ogMeta(page: OgPage, title: string) {
     )
   }
   if (page.published)
-    meta.push({ property: 'article:published_time', content: page.published }, { property: 'article:author', content: 'pseudoyu' })
+    meta.push({ property: 'article:published_time', content: page.published }, { property: 'article:author', content: 'Neil' })
   if (page.card.kind === 'post' && page.card.lang) {
     meta.push({
       property: 'og:locale',

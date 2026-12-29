@@ -325,10 +325,10 @@ const now = useNow({
 })
 const camNow = computed(() => CAMS[cam.value])
 // channel 2's foot, a TV's NOW and NEXT (ryOS's TV app) as the Machine forecasts: how long since the last intercept,
-// and the Tokyo hour the feed speaks in most, with its share (eggs-more's nextIntercept)
+// and the Beijing hour the feed speaks in most, with its share (eggs-more's nextIntercept)
 const forecast = computed(() => nextIntercept(daily.value.map(p => p.datetime), now.value))
-// Tokyo time, whatever the visitor's clock says
-const stamp = computed(() => `${jst(now.value.toISOString()).slice(0, 19).replace('T', ' ')} JST`)
+// Beijing time, whatever the visitor's clock says
+const stamp = computed(() => `${jst(now.value.toISOString()).slice(0, 19).replace('T', ' ')} CST`)
 
 // between two pictures the set tunes: a burst of snow, the picture rolling and its brightness dropping out, a quarter
 // of a second; the new picture is already under it
@@ -927,8 +927,8 @@ function swipeUp(e: PointerEvent) {
                   NO SIGNAL. THE CHANNEL IS QUIET.
                 </div>
               </div>
-              <div v-if="forecast" class="d cfoot" :aria-label="`Last intercept ${forecast.ago} ago. Next most likely between ${forecast.from} and ${forecast.to} Tokyo time, ${forecast.p} percent`">
-                LAST {{ forecast.ago }} AGO · NEXT {{ forecast.from.slice(0, 2) }}–{{ forecast.to.slice(0, 2) }} JST · P {{ forecast.p }}%
+              <div v-if="forecast" class="d cfoot" :aria-label="`Last intercept ${forecast.ago} ago. Next most likely between ${forecast.from} and ${forecast.to} Beijing time, ${forecast.p} percent`">
+                LAST {{ forecast.ago }} AGO · NEXT {{ forecast.from.slice(0, 2) }}–{{ forecast.to.slice(0, 2) }} CST · P {{ forecast.p }}%
               </div>
             </template>
             <template v-else-if="ch === 3">

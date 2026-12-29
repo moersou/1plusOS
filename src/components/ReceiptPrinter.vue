@@ -91,7 +91,7 @@ watch(() => daily.value.length, (n) => {
   <div class="printer">
     <div class="body">
       <div class="row">
-        <span class="name">PSEUDOYU <i>DAILY</i></span>
+        <span class="name">NEIL <i>DAILY</i></span>
         <span class="led" :class="{ on: daily.length }" :title="daily.length ? 'Receiving' : 'No signal'" />
       </div>
       <div class="row">
@@ -106,7 +106,7 @@ watch(() => daily.value.length, (n) => {
     <div ref="strip" class="strip" :class="{ torn, animate }" :style="{ height: `${height}px` }">
       <div ref="roll" class="roll">
         <div class="h">
-          @PSEUDOYULIFE
+          @NEILLIFE
         </div>
         <hr>
         <template v-for="(it, i) in items" :key="`${it.id}-${i}`">

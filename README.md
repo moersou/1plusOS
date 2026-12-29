@@ -1,6 +1,6 @@
-**[pseudoyu.com](https://www.pseudoyu.com)**
+**[1plus.me](https://1plus.me)**
 
-personal website
+Neil's personal website
 
 <br>
 

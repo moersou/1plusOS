@@ -1,4 +1,4 @@
-/* pseudoyu.com in POI Machine (design: docs/artideck/specs/2026-12-05-machine-redesign-design.md).
+/* 1plus.me in POI Machine (design: docs/artideck/specs/2026-12-05-machine-redesign-design.md).
    poi.css holds the tokens and the theme's components; this file is the site's own layout on top, ported
    from poi-theme site/site.css where the theme site has the same thing. Rules (poi-theme DESIGN.md): yellow is
    the one thing in focus; red only for a threat; square corners and one-pixel edges, raised = press,
@@ -160,7 +160,7 @@ html:not(.mv)
     .a,
     .daily-content a,
     .prose a:not(.header-anchor):not(.tr):not(.btn):not(.plate):not(.ph):not(.no-underline):not(.markdown-magic-link)
-  )[href^='http']:not([href*='pseudoyu.com']):not(:has(img))::after {
+  )[href^='http']:not([href*='1plus.me']):not(:has(img))::after {
   content: '↗';
   display: inline-block;
   margin-left: 2px;

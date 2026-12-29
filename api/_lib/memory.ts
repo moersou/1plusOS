@@ -154,7 +154,7 @@ export function createMemory(d: MemoryData, embed: Embed = embedQuery) {
       bm25Top(d.bm25, q, 50).map(([doc]) => doc),
     ]
     // the Admin's own name says nothing on his site, and it pulls the vector to screenshots of his profiles
-    const vq = q.replace(/\bpseudoyu(?:'s)?\b/gi, ' ').replace(/\s+/g, ' ').trim() || q
+    const vq = q.replace(/\bneil(?:'s)?\b/gi, ' ').replace(/\s+/g, ' ').trim() || q
     const qv = d.bin
       ? await embed(vq)
       : null

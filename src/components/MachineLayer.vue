@@ -258,7 +258,7 @@ watch(level, (v) => {
   }
 })
 
-// ---- midnight in Tokyo: its memory compresses; the Number goes (a new one from this page and hour), the reading
+// ---- midnight in Beijing: its memory compresses; the Number goes (a new one from this page and hour), the reading
 // and the class stay. Then the screen is blank for the show's rebuild, 1.618 s (2x21), and comes back ----
 const REBUILD_MS = 1618
 const rebuilding = ref(false)
@@ -268,7 +268,7 @@ useIntervalFn(() => {
   if (now === day)
     return
   day = now
-  say('00:00 JST · MEMORY COMPRESSING', 4000)
+  say('00:00 CST · MEMORY COMPRESSING', 4000)
   found('memory-compression')
   setTimeout(() => {
     wipeVisitor(route.path, records)
@@ -437,7 +437,7 @@ watch(() => route.path, unframe)
   <div v-if="paletteOpen" class="pal-wrap" @click.self="dismiss">
     <div ref="pal" class="pal win" role="dialog" aria-modal="true" aria-label="Search and commands" @keydown="trap">
       <div class="wbar">
-        <span>Find</span><span class="meta">pseudoyu.com</span><span class="grow" /><span class="meta">{{ records.length }} records</span>
+        <span>Find</span><span class="meta">1plus.me</span><span class="grow" /><span class="meta">{{ records.length }} records</span>
         <button class="x" aria-label="Close" @click="dismiss">
           <span i-carbon-close />
         </button>
@@ -451,7 +451,7 @@ watch(() => route.path, unframe)
       </label>
       <ul id="pal-list" ref="list" class="list" role="listbox" aria-label="Results">
         <li v-for="(r, i) in items" :id="`pal-${i}`" :key="r.kind + r.t + r.d" role="option" :aria-selected="i === sel" :class="{ on: i === sel }" @mouseenter="sel = i" @click="run(r)">
-          <img class="ico" :src="iconFor(r.kind === 'page' ? r.d : r.kind === 'post' ? 'record' : r.kind === 'file' ? '/#whoami' : 'command')" alt="" width="16" height="16">
+          <img class="ico" :src="iconFor(r.kind === 'page' ? r.d : r.kind === 'post' ? 'record' : r.kind === 'file' ? 'file' : 'command')" alt="" width="16" height="16">
           <span v-if="r.no" class="no">{{ r.no }}</span><span class="t">{{ r.t }}</span><span class="d">{{ r.d }}</span>
         </li>
         <li v-if="!items.length" role="option" aria-disabled="true">

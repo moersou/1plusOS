@@ -6,7 +6,7 @@ export const pageOf = (path: string) => path.replace(/(.)\/$/, '$1')
 
 /**
  * Whether line 4 may ring by itself now: on a page with the phone, once the visitor has clicked or typed on that page,
- * the tab in front, and they've gone quiet (Yu 12-07)
+ * the tab in front, and they've gone quiet (Neil 12-07)
  */
 export function mayRing(path: string, touched: ReadonlySet<string>, shown: boolean, idle: boolean) {
   const page = pageOf(path)

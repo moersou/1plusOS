@@ -5,16 +5,14 @@ import { god, iconFor, machineRecords, machineView, notice, paletteOpen, samarit
 import { soundOn } from '~/logics/sound-on'
 import { machineDay, uptime } from '~/logics/uptime'
 
-// The desk's own black strip (the theme's .bar): where you are, who you are to it, and the look (Asakusa's sky)
+// The desk's own black strip (the theme's .bar): where you are, who you are to it, and the look (Chongqing's sky)
 defineProps<{ read?: number }>()
 const route = useRoute()
 const { no, cls, tag } = useVisitor()
 
-// a section is current on its own pages and on the pages it holds: Blog has notes, talks and every article; About (the
-// whoami on home) the pages its card lists that have no tab of their own (friends, chat)
+// a section is current on its own pages and on the pages it holds: Blog has notes, talks and every article
 const UNDER: Record<string, RegExp> = {
   '/posts': /^\/(?:zh|notes|talks)(?:\/|$)/,
-  '/#whoami': /^\/(?:friends|chat)(?:\/|$)/,
 }
 function on(to: string) {
   return route.path === to || route.path + route.hash === to || route.path.startsWith(`${to}/`) || !!UNDER[to]?.test(route.path)
@@ -31,7 +29,7 @@ function openPalette() {
   paletteOpen.value = true
 }
 
-// the Machine's day: days since the first record, counted in Tokyo once the page is here (the build's day would go stale)
+// the Machine's day: days since the first record, counted in Beijing once the page is here (the build's day would go stale)
 const records = machineRecords(useRouter().getRoutes())
 const mounted = useMounted()
 const up = computed(() => mounted.value
@@ -101,11 +99,11 @@ const { height: nlH } = useElementSize(nl, undefined, { box: 'border-box' })
 
 <template>
   <header class="bar" print:hidden>
-    <RouterLink class="brand" to="/" title="pseudoyu.com" data-lock="">
+    <RouterLink class="brand" to="/" title="1plus.me" data-lock="">
       <i aria-hidden="true" />
       <span v-if="samaritanOn">SAMARITAN</span>
-      <span v-else-if="machineView" class="mvb"><span class="mvl">THE MACHINE'S </span>VIEW<span class="watch"> · WATCHING PSEUDOYU</span></span>
-      <span v-else>PSEUDOYU</span>
+      <span v-else-if="machineView" class="mvb"><span class="mvl">THE MACHINE'S </span>VIEW<span class="watch"> · WATCHING NEIL</span></span>
+      <span v-else>NEIL</span>
     </RouterLink>
     <nav class="navs" aria-label="Sections">
       <RouterLink v-for="[name, to] in SECTIONS" :key="to" :to="to" class="nav" :class="{ on: on(to) }" :aria-current="current(to)">
@@ -240,7 +238,7 @@ a.nl:hover {
 .mvb {
   color: var(--bar-text);
 }
-/* its view's long title takes "watching pseudoyu" only where the strip has room for every cell (1100 to 1920) */
+/* its view's long title takes "watching Neil" only where the strip has room for every cell (1100 to 1920) */
 .watch {
   display: none;
 }
@@ -249,7 +247,7 @@ a.nl:hover {
     display: inline;
   }
 }
-/* a phone's strip has room for one word: VIEW, no wider than PSEUDOYU, so Menu stays on the screen */
+/* a phone's strip has room for one word: VIEW, no wider than NEIL, so Menu stays on the screen */
 @media (max-width: 480px) {
   .mvl {
     display: none;
@@ -393,7 +391,7 @@ a.nl:hover {
     display: none;
   }
 }
-/* seven sections and the cells on one strip down to a tablet's 721 */
+/* five sections and the cells on one strip down to a tablet's 721 */
 @media (max-width: 1280px) {
   .bar .nav {
     padding: 0 8px;

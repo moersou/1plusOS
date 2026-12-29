@@ -9,7 +9,7 @@ import { FRAMES } from '~/logics/house-sprite'
 import { cmOf, facing, roomOf, route, standOf } from '~/logics/house-walk'
 import { corners, reducedMotion } from '~/logics/machine'
 
-// heyanpo's pixel plan with every room a place to click. The admin, a white box round Yu's pixel figure, walks to the
+// heyanpo's pixel plan with every room a place to click. The admin, a white box round Neil's pixel figure, walks to the
 // room the visitor picks: cell to cell on the walk grid (scripts/house-grid.ts), through doorways only, facing the way
 // it goes. A pick mid-walk re-plans from the cell it is stepping onto. `?grid` draws the grid and the way it planned
 // `play` (on /house only) makes the plan a simulation's board (house-sim.ts): it plays itself after 20 s untouched, and a

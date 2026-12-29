@@ -1,5 +1,5 @@
 ---
-title: Analog Interface - pseudoyu
+title: Analog Interface - 1PLUS
 display: Analog Interface
 description: The Machine of this site in your Mac's menu bar, an open-source app.
 subtitle: The Machine of this site, in your Mac's menu bar.

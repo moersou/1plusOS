@@ -98,7 +98,7 @@ function initRemark42() {
 
   const remark_config = {
     host: 'https://comments.pseudoyu.com',
-    site_id: 'pseudoyu.com',
+    site_id: '1plus.me',
     components: ['embed', 'counter'],
     max_shown_comments: 20,
     simple_view: true,
@@ -356,7 +356,7 @@ const title = computed(() => frontmatter.display ?? frontmatter.title)
           <dt>Seen</dt>
           <dd class="mono seen">
             <template v-if="seen">
-              RETURNING · <span class="ls">LAST SEEN {{ seen.slice(0, 5) }}</span>{{ seen.slice(5) }} JST
+              RETURNING · <span class="ls">LAST SEEN {{ seen.slice(0, 5) }}</span>{{ seen.slice(5) }} CST
             </template>
             <template v-else-if="seen === ''">
               NOT BEFORE

@@ -2,7 +2,7 @@
 import type { DailyPost } from '../../api/daily/_shared'
 import { dailyDateParts, formatDailyDate, mediaUrl } from '../../api/daily/_shared'
 
-// A line of the timeline and nothing to open: no link in or out, the photos and videos shown as stills (Yu 2026-12-06).
+// A line of the timeline and nothing to open: no link in or out, the photos and videos shown as stills (Neil 2026-12-06).
 // The one way to move is along it: a reply's Re goes to the post it answers, further down the same timeline
 const { post, full = false, lock } = defineProps<{
   post: DailyPost
@@ -40,7 +40,7 @@ function mediaBox(ratio = 1) {
     <!-- Day and time in a column of their own, so every post starts at the same clear edge -->
     <div class="when" :title="formatDailyDate(post.datetime)" :data-lock="`#${post.id}`">
       <time :datetime="post.datetime">{{ date.day }}</time>
-      <span>{{ date.time }} JST</span>
+      <span>{{ date.time }} CST</span>
     </div>
 
     <div class="daily-body">

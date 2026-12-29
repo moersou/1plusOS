@@ -59,7 +59,7 @@ export function blip() {
   sfx('blip')
 }
 
-/** Line 4's ring muted: the key beside the phone on home. Picking up, dialling and every other sound are not its (Yu 12-07) */
+/** Line 4's ring muted: the key beside the phone on home. Picking up, dialling and every other sound are not its (Neil 12-07) */
 export const ringMuted = useLocalStorage('machine.ring-muted', false)
 const RING_EVERY = 6000
 const RINGS = 6

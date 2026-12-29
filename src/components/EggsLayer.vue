@@ -132,7 +132,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
 
 // ---- F12: the full reboot, 4 s, Esc skips ----
 const bootLines = computed(() => [
-  'PSEUDOYU MODEL 4 · COLD BOOT',
+  'NEIL MODEL 4 · COLD BOOT',
   'MEMORY CHECK ............ OK',
   `${records.length} RECORDS INDEXED`,
   `VISITOR ${no.value} · ${cls.value}`,
@@ -361,7 +361,7 @@ useEventListener(window, 'beforeprint', () => {
   found('print-dossier')
   const head = document.createElement('div')
   head.className = 'dossier-head'
-  head.textContent = `RECORD ${recordNo(r.no)} · FILED ${jstDay(r.date)} JST · CLASS: PUBLIC`
+  head.textContent = `RECORD ${recordNo(r.no)} · FILED ${jstDay(r.date)} CST · CLASS: PUBLIC`
   // the page footer, in the page's margin on every sheet (where the browser draws margin boxes)
   const foot = document.createElement('style')
   foot.textContent = `@page { @bottom-left { content: "PRINTED FOR VISITOR ${no.value}"; font: 600 8pt monospace; letter-spacing: 0.08em } }`
@@ -474,7 +474,7 @@ const watched = computed(() => samaritanOn.value
     ? 'ai'
     : 'subject')
 
-// ---- F5: a minute before midnight in Tokyo the terminal warns, with the seconds really left (none under ten: the
+// ---- F5: a minute before midnight in Beijing the terminal warns, with the seconds really left (none under ten: the
 // wipe comes first); at midnight its scrollback goes ----
 let warned = ''
 let lastDay = jstDay()
@@ -492,7 +492,7 @@ useIntervalFn(() => {
   }
   if (day !== lastDay) {
     lastDay = day
-    crtSay(['00:00 JST · SCROLLBACK COMPRESSED.'], 'wipe')
+    crtSay(['00:00 CST · SCROLLBACK COMPRESSED.'], 'wipe')
   }
 }, 5000)
 

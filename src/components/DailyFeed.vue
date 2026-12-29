@@ -32,7 +32,7 @@ const HANDS = [
 </script>
 
 <script setup lang="ts">
-// One timeline, newest first, with nothing to filter or page by (Yu 2026-12-06: no links, no way in). A post's own
+// One timeline, newest first, with nothing to filter or page by (Neil 2026-12-06: no links, no way in). A post's own
 // address is its place in it (/daily?at=, dailyAt): the timeline then starts at that post and loads both ways
 const route = useRoute()
 const at = computed(() => atOf(route.query))
@@ -283,7 +283,7 @@ watch(posts, (list) => {
   lastShown.value = Math.max(lastShown.value, list[0].id)
 })
 
-// Each Tokyo day is one printed backup, the way the Machine kept itself through its nightly wipe: a band row starts
+// Each Beijing day is one printed backup, the way the Machine kept itself through its nightly wipe: a band row starts
 // each new month above it, as the years do on /posts and /notes, and its foot line counts the day. A day at either end
 // with more to load is not finished yet, so its foot keeps its place unprinted and nothing jumps when it prints
 const days = computed(() => {
@@ -328,7 +328,7 @@ useHead({
     {
       rel: 'alternate',
       type: 'application/rss+xml',
-      title: 'Daily - pseudoyu',
+      title: 'Daily - 1PLUS',
       href: '/daily/feed.xml',
     },
   ],

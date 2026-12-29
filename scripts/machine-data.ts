@@ -1,9 +1,8 @@
-// What the Machine knows at build time, as four virtual modules:
+// What the Machine knows at build time, as three virtual modules:
 // - `virtual:cipher`: the book cipher's triples, read from the real posts, and the hash of the phrase they spell
 // - `virtual:codenames`: the words a visitor's Number can name them with, each at its place in the posts, and the
 //   sentences line 4 calls with; loaded only by the file and the phone
 // - `virtual:admin-notes`: the site's own changelog from git history, for CRT channel 5 (empty where git has none)
-// - `virtual:projects`: the projects list's groups (pages/projects.md), by name only, for the whoami's branches
 import type { Plugin } from 'vite'
 import type { CipherDoc } from '../src/logics/cipher.ts'
 import type { Codeword } from '../src/logics/number.ts'
@@ -155,22 +154,11 @@ export function adminNotes(root = process.cwd(), n = 40): AdminNote[] {
   }
 }
 
-/** Each group of the projects list and the names in it; the route table leaves that page's frontmatter out */
-export function projectGroups(root = process.cwd()): Record<string, string[]> {
-  const { data } = matter(fs.readFileSync(path.join(root, 'pages/projects.md'), 'utf-8'))
-  return Object.fromEntries(Object.entries(data.projects as Record<string, { name: string }[]>)
-    .map(([g, list]) => [
-      g,
-      list.map(p => p.name),
-    ]))
-}
-
 export function MachineData(): Plugin {
   const ids = [
     'virtual:cipher',
     'virtual:codenames',
     'virtual:admin-notes',
-    'virtual:projects',
   ]
   return {
     name: 'machine-data',
@@ -193,8 +181,6 @@ export function MachineData(): Plugin {
       }
       if (id === '\0virtual:admin-notes')
         return `export default ${JSON.stringify(adminNotes())}\n`
-      if (id === '\0virtual:projects')
-        return `export default ${JSON.stringify(projectGroups())}\n`
     },
   }
 }

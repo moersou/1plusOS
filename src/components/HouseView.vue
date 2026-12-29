@@ -80,7 +80,7 @@ watch(room, (r) => {
         <h1>House</h1>
         <span class="lbl jp">へやんぽ</span>
         <p class="lead">
-          The flat pseudoyu lives in, as heyanpo draws it in pixels. Send the admin to a room; its camera follows.
+          The flat Neil lives in, as heyanpo draws it in pixels. Send the admin to a room; its camera follows.
         </p>
         <a class="feed" href="https://heyanpo.com" target="_blank" rel="noopener" data-lock="open the full 3D home">
           <img :src="cam.src" :alt="`Camera ${cam.n}, ${viewName.toLowerCase()}, rendered from heyanpo's 3D model`" width="512" height="384" class="no-preview">

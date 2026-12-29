@@ -74,9 +74,9 @@ export function provider(userId: string): string {
   return PROVIDERS[prefix] ?? prefix.toUpperCase()
 }
 
-/** '2025-03-18 20:33 JST' */
+/** '2025-03-18 20:33 CST' */
 export function stamp(time: string): string {
-  return `${jst(time).slice(0, 16).replace('T', ' ')} JST`
+  return `${jst(time).slice(0, 16).replace('T', ' ')} CST`
 }
 
 /** What a box without a picture shows: two initials, or the first character of a name in CJK */

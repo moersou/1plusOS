@@ -68,7 +68,7 @@ describe('the CRT in plain words', () => {
 
   it('answers who in a three-line file', () => {
     for (const q of [
-      'who is pseudoyu?',
+      'who is neil?',
       'about',
     ]) {
       const a = ask(q)
@@ -76,7 +76,7 @@ describe('the CRT in plain words', () => {
       assert.equal(a.k === 'say' && a.lines.length, 3, q)
       assert.match(a.k === 'say'
         ? a.lines.join('\n')
-        : '', /PSEUDOYU[\s\S]*CLASS[\s\S]*ASAKUSA, TOKYO[\s\S]*RECORDS {2}10 SINCE 2020/)
+        : '', /NEIL[\s\S]*CLASS[\s\S]*CHONGQING[\s\S]*RECORDS {2}10 SINCE 2020/)
     }
   })
 
@@ -95,7 +95,7 @@ describe('the CRT in plain words', () => {
     const file = ask(SELF_LINES.at(-1)!.split(': TYPE ')[1])
     assert.match(file.k === 'say'
       ? file.lines[0]
-      : '', /^ADMIN {4}PSEUDOYU/)
+      : '', /^ADMIN {4}NEIL/)
   })
 
   it('says where only to the city', () => {
@@ -429,8 +429,7 @@ describe('Tab at the prompt', () => {
     'posts',
     'notes',
     'photos',
-    'projects',
-    'whoami',
+    'media',
   ]
   const tab = (v: string, listed = '') => completion(v, cmds, dirs, listed)
 
@@ -438,12 +437,12 @@ describe('Tab at the prompt', () => {
     assert.deepEqual(tab('he'), { to: 'help ' })
     assert.deepEqual(tab('can'), { to: 'can you hear me?' })
     assert.deepEqual(tab('cd no'), { to: 'cd notes' })
-    assert.deepEqual(tab('cd pr'), { to: 'cd projects' })
+    assert.deepEqual(tab('cd me'), { to: 'cd media' })
     assert.deepEqual(tab('cam '), {
       list: ['1', '2', '3', '4', '5', '6'],
     })
     assert.deepEqual(tab('cd p'), {
-      list: ['posts', 'photos', 'projects'],
+      list: ['posts', 'photos'],
     })
     assert.deepEqual(tab('c'), {
       list: [
@@ -471,7 +470,7 @@ describe('Tab at the prompt', () => {
   it('lists the matches once, then lets the focus move on', () => {
     assert.equal(tab('cd p', 'cd p'), null)
     assert.deepEqual(tab('cd p', 'c'), {
-      list: ['posts', 'photos', 'projects'],
+      list: ['posts', 'photos'],
     })
   })
 })

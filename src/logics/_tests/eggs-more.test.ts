@@ -51,18 +51,18 @@ describe('the anomalies added in the polish round', () => {
     assert.equal(eggCmd('what should I read?'), undefined)
   })
 
-  it('counts down to the midnight wipe in Tokyo', () => {
-    assert.equal(untilWipe('2026-12-07T02:43:10+09:00'), '21:16')
-    assert.equal(untilWipe('2026-12-07T23:59:30+09:00'), '00:00')
-    assert.equal(untilWipe('2026-12-07T00:00:00+09:00'), '24:00')
+  it('counts down to the midnight wipe in Beijing', () => {
+    assert.equal(untilWipe('2026-12-07T02:43:10+08:00'), '21:16')
+    assert.equal(untilWipe('2026-12-07T23:59:30+08:00'), '00:00')
+    assert.equal(untilWipe('2026-12-07T00:00:00+08:00'), '24:00')
   })
 
   it('sees a pattern of life: the hour of first contact, on another day', () => {
-    // first seen 12-07 at 14:00 JST
-    assert.equal(sameHour('000-14-1207', '2026-12-09T14:05:00+09:00'), true)
-    assert.equal(sameHour('000-14-1207', '2026-12-07T14:05:00+09:00'), false)
-    assert.equal(sameHour('000-14-1207', '2026-12-09T15:05:00+09:00'), false)
-    assert.equal(sameHour('', '2026-12-09T14:05:00+09:00'), false)
+    // first seen 12-07 at 14:00 CST
+    assert.equal(sameHour('000-14-1207', '2026-12-09T14:05:00+08:00'), true)
+    assert.equal(sameHour('000-14-1207', '2026-12-07T14:05:00+08:00'), false)
+    assert.equal(sameHour('000-14-1207', '2026-12-09T15:05:00+08:00'), false)
+    assert.equal(sameHour('', '2026-12-09T14:05:00+08:00'), false)
   })
 
   it('hands out numbers the same way for one visitor, never one already worked', () => {
@@ -124,32 +124,34 @@ describe('the anomalies added in the polish round', () => {
 
   it('sees the same visitor on two feeds at once, and one feed alone as one', async () => {
     const seen: string[] = []
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
     const one = listenFeeds(new BroadcastChannel('t-feeds'), '/', p => seen.push(`a:${p}`))
-    await new Promise(r => setTimeout(r, 30))
+    await wait(100)
     assert.equal(seen.length, 0)
     const two = listenFeeds(new BroadcastChannel('t-feeds'), '/posts', p => seen.push(`b:${p}`))
-    await new Promise(r => setTimeout(r, 50))
+    for (let i = 0; i < 50 && seen.length < 2; i++)
+      await wait(20)
     one()
     two()
     assert.deepEqual(seen.sort(), ['a:/posts', 'b:/'])
   })
 })
 
-describe('the terminal hears what is typed, until the Tokyo midnight (ryOS keeps its terminal history; the Machine forgets)', () => {
+describe('the terminal hears what is typed, until the Beijing midnight (ryOS keeps its terminal history; the Machine forgets)', () => {
   const at = (t: string) => new Date(t)
-  it('keeps the day\'s lines newest first, each once, with their Tokyo time', () => {
+  it('keeps the day\'s lines newest first, each once, with their Beijing time', () => {
     let log = hear(undefined, 'ls', at('2026-12-08T01:00:00Z'))
     log = hear(log, 'whoami', at('2026-12-08T01:05:00Z'))
     log = hear(log, 'ls', at('2026-12-08T01:09:00Z'))
     assert.deepEqual(heardToday(log, at('2026-12-08T02:00:00Z')), [
-      ['10:09', 'ls'],
-      ['10:05', 'whoami'],
+      ['09:09', 'ls'],
+      ['09:05', 'whoami'],
     ])
   })
-  it('forgets all of it at midnight in Tokyo, even while the visitor was away', () => {
-    const log = hear(undefined, 'ls', at('2026-12-08T14:59:00Z'))
-    assert.equal(heardToday(log, at('2026-12-08T14:59:30Z')).length, 1)
-    assert.deepEqual(heardToday(log, at('2026-12-08T15:00:00Z')), [])
+  it('forgets all of it at midnight in Beijing, even while the visitor was away', () => {
+    const log = hear(undefined, 'ls', at('2026-12-08T15:59:00Z'))
+    assert.equal(heardToday(log, at('2026-12-08T15:59:30Z')).length, 1)
+    assert.deepEqual(heardToday(log, at('2026-12-08T16:00:00Z')), [])
   })
   it('remembers how many lines the midnight took, for the next day', () => {
     let log = hear(hear(undefined, 'ls', at('2026-12-08T10:00:00Z')), 'cd posts', at('2026-12-08T10:01:00Z'))
@@ -183,7 +185,7 @@ describe('a record\'s source', () => {
 })
 
 describe('channel 2 predicts the next intercept from the hours the feed speaks in', () => {
-  const now = new Date('2026-12-08T03:00:00Z') // 12:00 in Tokyo
+  const now = new Date('2026-12-08T03:00:00Z') // 11:00 in Beijing
   const posts = [
     '2026-12-07T13:10:00Z',
     '2026-12-06T13:40:00Z',
@@ -191,10 +193,10 @@ describe('channel 2 predicts the next intercept from the hours the feed speaks i
     '2026-12-04T02:00:00Z',
     '2026-12-08T00:46:00Z',
   ]
-  it('names the commonest Tokyo hour, its share as a percentage, and how long since the last one', () => {
+  it('names the commonest Beijing hour, its share as a percentage, and how long since the last one', () => {
     assert.deepEqual(nextIntercept(posts, now), {
-      from: '22:00',
-      to: '23:00',
+      from: '21:00',
+      to: '22:00',
       p: 60,
       ago: '2H 14M',
     })

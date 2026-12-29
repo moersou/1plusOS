@@ -147,7 +147,7 @@ onUnmounted(() => {
           ><b>{{ b.label ?? 'IRRELEVANT' }}</b></span>
           <span v-if="feed === idx" class="hud" aria-hidden="true">
             <b>CAM {{ pad(idx + 1) }}/{{ pad(photos.length) }}</b><i>{{ frameOf(photo.name) }}</i>
-            <span class="tc">{{ clock }} JST</span><span class="px">{{ size[photo.name] }}</span>
+            <span class="tc">{{ clock }} CST</span><span class="px">{{ size[photo.name] }}</span>
           </span>
         </span>
         <figcaption class="lbl">
@@ -271,7 +271,8 @@ img {
 }
 @media (max-width: 720px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 10px;
   }
   .head .seg {
     display: inline-flex;

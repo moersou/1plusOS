@@ -29,7 +29,7 @@ export function machineRecords(routes: RouteRecordNormalized[]): MachineRecord[]
     .map(({ r, fm }) => ({
       path: r.path,
       title: String(fm.title || '').trim(),
-      // in Tokyo's offset, so every list that cuts the date out of it prints the same day
+      // in Beijing's offset, so every list that cuts the date out of it prints the same day
       date: jst(fm.date),
       type: String(fm.type || 'blog'),
       lang: fm.lang,
@@ -45,15 +45,13 @@ export function recordNo(n: number) {
   return `R-${String(n).padStart(3, '0')}`
 }
 
-/** The top nav, on the desk and in the phone's menu; the rest is reached from home, its whoami, the footer and ⌘K */
+/** The top nav, on the desk and in the phone's menu; the rest is reached from home, the footer and ⌘K */
 export const SECTIONS = [
   ['Blog', '/posts'],
   ['Daily', '/daily'],
   ['Photos', '/photos'],
   ['Media', '/media'],
   ['House', '/house'],
-  ['Projects', '/projects'],
-  ['About', '/#whoami'],
 ] as const
 
 export const PAGES = [
@@ -61,16 +59,14 @@ export const PAGES = [
   ['Notes', '/notes'],
   ['Talks', '/talks'],
   ['Daily', '/daily'],
-  ['Projects', '/projects'],
   ['Media', '/media'],
   ['Photos', '/photos'],
   ['Friends', '/friends'],
   ['Chat', '/chat'],
-  ['About', '/#whoami'],
   ['House', '/house'],
 ] as const
 
-/** A page's name as the terminal lists it: its path less the slash; the admin's file, on home, is whoami */
+/** A page's name as the terminal lists it: its path less the slash */
 export function dirOf(to: string) {
   return to.replace(/^\/#?/, '')
 }
@@ -90,13 +86,12 @@ const ICONS: Record<string, string> = {
   '/notes': 'text-x-generic',
   '/talks': 'audio-input-microphone',
   '/daily': 'network-wireless-hotspot',
-  '/projects': 'folder-development',
   '/media': 'folder-videos',
   '/photos': 'folder-pictures',
   '/friends': 'network-workgroup',
   '/chat': 'preferences-desktop-feedback',
-  '/#whoami': 'preferences-desktop-user',
   '/house': 'go-home',
+  'file': 'preferences-desktop-user',
   'record': 'text-x-generic',
   'command': 'com.mitchellh.ghostty',
   'rss': 'network-wireless-symbolic',
@@ -113,13 +108,13 @@ export function corners(x: number, y: number, w: number, h: number, l: number) {
 }
 
 // ---- the visitor ----
-/** Their Number (number.ts): the page and the Tokyo hour and day this browser first came by */
+/** Their Number (number.ts): the page and the Beijing hour and day this browser first came by */
 const visitorNo = useLocalStorage('machine.visitor', '')
 /** records read to the end */
 const readPaths = useLocalStorage<string[]>('machine.read', [])
 /** records opened, finished or not */
 const openedPaths = useLocalStorage<string[]>('machine.opened', [])
-/** the Tokyo days this browser came by */
+/** the Beijing days this browser came by */
 const visitDays = useLocalStorage<string[]>('machine.days', [])
 
 const norm = (path: string) => path.replace(/\/$/, '')

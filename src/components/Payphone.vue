@@ -38,7 +38,7 @@ const up = ref(false)
       <div class="stand">
         <PhoneBooth v-model:up="up" listed />
         <div class="capline">
-          Pseudoyu · line 4 · {{ up ? 'connected' : 'lift the handset' }}
+          Neil · line 4 · {{ up ? 'connected' : 'lift the handset' }}
         </div>
         <span class="an mv-only">Line 4 · rings when you go quiet here</span>
       </div>

@@ -1,8 +1,8 @@
 // The link previews: what a chat app or a feed reader shows when a page of the site is shared. Each page has its card
 // (scripts/og/render.ts draws it at build time) and the words beside it. Pure, so the build and the tests share it
 
-export const SITE = 'https://www.pseudoyu.com'
-export const SITE_NAME = 'pseudoyu'
+export const SITE = 'https://1plus.me'
+export const SITE_NAME = 'Neil'
 
 /** What one card shows; everything the drawing depends on, so its file name changes when any of it does */
 export type OgCard
@@ -38,7 +38,7 @@ export function ogFile(route: string, card: OgCard | Record<string, unknown>, ve
   return `/og/${slug}-${hash(`${version}\n${JSON.stringify(card)}`)}.png`
 }
 
-/** The week of its year a Tokyo day falls in, counted from 1 January: 1 to 53 */
+/** The week of its year a Beijing day falls in, counted from 1 January: 1 to 53 */
 export function weekOf(day: string) {
   const [y, m, d] = day.slice(0, 10).split('-').map(Number)
   const doy = (Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5 + 1

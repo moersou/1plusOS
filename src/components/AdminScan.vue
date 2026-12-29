@@ -115,10 +115,10 @@ const readout = computed(() => state.value === 'lock'
     ? ['Scanning', `${lit.value.filter(Boolean).length} landmarks`]
     : ['Capture 01 · archive', 'Press the picture to scan'])
 
-// the camera's clock, Tokyo time; the server draws dashes of the same width
+// the camera's clock, Beijing time; the server draws dashes of the same width
 const clock = ref('--:--:--')
 const fmt = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Tokyo',
+  timeZone: 'Asia/Shanghai',
   hour: '2-digit',
   minute: '2-digit',
   second: '2-digit',
@@ -135,7 +135,7 @@ onMounted(() => {
 <template>
   <figure class="cap-w">
     <button type="button" class="cap" :class="[`s-${state}`, { settled }]" :aria-label="state === 'lock' ? 'Scan the admin again' : 'Scan the admin'" @click="scan">
-      <img loading="lazy" src="/avatar.webp" alt="pseudoyu, a painted portrait" width="320" height="320" class="no-preview">
+      <img loading="lazy" src="/avatar.webp" alt="Neil, a painted portrait" width="320" height="320" class="no-preview">
       <span class="lines" aria-hidden="true" />
       <svg class="mesh" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path v-if="state === 'lock'" :d="MESH" />
@@ -149,7 +149,7 @@ onMounted(() => {
       <span v-if="state === 'scan'" class="sweep" :style="{ transform: `translateY(${line}%)` }" aria-hidden="true" />
       <span class="bx-a" :class="{ off: state === 'scan' }" aria-hidden="true"><b>ADMIN</b></span>
       <span class="hud" aria-hidden="true"><span>CAM 00 · ARCHIVE</span><span>{{ state === 'scan' ? 'SCAN' : 'STILL' }}</span></span>
-      <span class="hud lo" aria-hidden="true"><span>ADMIN 001</span><span>JST {{ clock }}</span></span>
+      <span class="hud lo" aria-hidden="true"><span>ADMIN 001</span><span>CST {{ clock }}</span></span>
     </button>
     <figcaption aria-live="polite">
       <span>{{ readout[0] }}</span><span>{{ readout[1] }}</span>

@@ -1,5 +1,5 @@
 // A move from one page to the next, cut the way the show cuts between scenes: through the Machine's own feed. For
-// 300 ms the window reads as a camera (its feed number, the Tokyo timecode, the frame zooming in) and the yellow box
+// 300 ms the window reads as a camera (its feed number, the Beijing timecode, the frame zooming in) and the yellow box
 // jumps from what was pressed to the new page's title. Fixed and out of flow, moved by transform only, so nothing on
 // the page shifts; skipped under reduced motion, on a first load, and for back and forward pressed within a second
 import type { Router } from 'vue-router'

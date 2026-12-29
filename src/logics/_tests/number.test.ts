@@ -8,11 +8,11 @@ import { codename, digits, isNumber, issue, LOST, placeOf, PLACES, readOf, seenA
 describe('the visitor\'s Number', () => {
   const docs = recordDocs()
 
-  it('says where and when: the page, the Tokyo hour, the Tokyo month and day', () => {
-    // 06:00 UTC is 15:00 in Tokyo
-    assert.equal(issue(142, '2026-12-06T06:00:00Z'), '142-15-1206')
-    // 20:30 UTC on the 31st is already the 1st, 05:30, in Tokyo
-    assert.equal(issue(0, '2026-12-31T20:30:00Z'), '000-05-0101')
+  it('says where and when: the page, the Beijing hour, the Beijing month and day', () => {
+    // 06:00 UTC is 14:00 in Beijing
+    assert.equal(issue(142, '2026-12-06T06:00:00Z'), '142-14-1206')
+    // 20:30 UTC on the 31st is already the 1st, 04:30, in Beijing
+    assert.equal(issue(0, '2026-12-31T20:30:00Z'), '000-04-0101')
     assert.ok(isNumber('404-23-0229'))
     assert.ok(!isNumber('4821'))
     assert.equal(short('142-15-1206'), '1206')
@@ -95,20 +95,20 @@ describe('the visitor\'s Number', () => {
   })
 
   it('reads the visitor from what this browser holds', () => {
-    // 2026-12-06 16:00 in Tokyo
+    // 2026-12-06 15:00 in Beijing
     const now = '2026-12-06T07:00:00Z'
-    assert.equal(readOf('142-15-1206', { read: 3, finds: 0, level: 1 }, now), 'FIRST SEEN ON R-142 AT 2026-12-06 15:00 JST. 3 RECORDS READ. A PERSON OF INTEREST.')
-    assert.equal(readOf('000-09-0101', { read: 1, finds: 1, level: 0 }, now), 'FIRST SEEN ON HOME AT 2026-01-01 09:00 JST. 1 RECORD READ. 1 ANOMALY FOUND. STILL IRRELEVANT.')
-    assert.equal(readOf('404-23-0229', { read: 0, finds: 2, level: 0 }, now), 'FIRST SEEN ON AN IRRELEVANT ADDRESS AT 2024-02-29 23:00 JST. 0 RECORDS READ. 2 ANOMALIES FOUND. STILL IRRELEVANT.')
+    assert.equal(readOf('142-15-1206', { read: 3, finds: 0, level: 1 }, now), 'FIRST SEEN ON R-142 AT 2026-12-06 15:00 CST. 3 RECORDS READ. A PERSON OF INTEREST.')
+    assert.equal(readOf('000-09-0101', { read: 1, finds: 1, level: 0 }, now), 'FIRST SEEN ON HOME AT 2026-01-01 09:00 CST. 1 RECORD READ. 1 ANOMALY FOUND. STILL IRRELEVANT.')
+    assert.equal(readOf('404-23-0229', { read: 0, finds: 2, level: 0 }, now), 'FIRST SEEN ON AN IRRELEVANT ADDRESS AT 2024-02-29 23:00 CST. 0 RECORDS READ. 2 ANOMALIES FOUND. STILL IRRELEVANT.')
   })
 
   it('dates the first contact to the latest year it can have been', () => {
-    const now = '2026-12-06T07:00:00Z'
+    const now = '2026-12-06T08:00:00Z'
     // later today, or later this year, can only have been last year
-    assert.equal(seenAt('000-17-1206', now), '2025-12-06 17:00 JST')
-    assert.equal(seenAt('000-09-1231', now), '2025-12-31 09:00 JST')
-    assert.equal(seenAt('000-16-1206', now), '2026-12-06 16:00 JST')
-    // on New Year's morning in Tokyo, while it is still the 31st in UTC
-    assert.equal(seenAt('000-08-0101', '2026-12-31T23:30:00Z'), '2027-01-01 08:00 JST')
+    assert.equal(seenAt('000-17-1206', now), '2025-12-06 17:00 CST')
+    assert.equal(seenAt('000-09-1231', now), '2025-12-31 09:00 CST')
+    assert.equal(seenAt('000-16-1206', now), '2026-12-06 16:00 CST')
+    // on New Year's morning in Beijing, while it is still the 31st in UTC
+    assert.equal(seenAt('000-07-0101', '2026-12-31T23:30:00Z'), '2027-01-01 07:00 CST')
   })
 })

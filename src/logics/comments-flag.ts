@@ -1,4 +1,4 @@
-// Which comments a post shows: the site's own (machine) or Remark42's embed. The site's own is the default (Yu
+// Which comments a post shows: the site's own (machine) or Remark42's embed. The site's own is the default (Neil
 // 2026-12-07); `?comments=remark42` takes a browser back to the embed and `?comments=machine` returns it, and the choice
 // is kept so every later page follows it (docs/artideck/specs/2026-12-06-comments-design.md, 切换和回滚)
 

@@ -54,8 +54,8 @@ const HAND: { key: string, names: string[], kind: Kind, cls?: string }[] = [
     kind: 'project',
   },
   {
-    key: 'pseudoyu-com',
-    names: ['pseudoyu.com'],
+    key: '1plus-me',
+    names: ['1plus.me', 'www.1plus.me'],
     kind: 'project',
   },
   {

@@ -1,5 +1,5 @@
-// What Yu's computers say right now, from heyanpo.com (5 minutes delayed there), trimmed to what pseudoyu.com shows:
-// counts and kinds of agents, never what they work on; the weather and days of Asakusa, never closer
+// What Neil's computers say right now, from heyanpo.com (5 minutes delayed there), trimmed to what 1plus.me shows:
+// counts and kinds of agents, never what they work on; the weather and days of Chongqing, never closer
 
 const SOURCE = 'https://heyanpo.com/api'
 const CACHE = 's-maxage=60, stale-while-revalidate=300'
@@ -227,7 +227,7 @@ export function trim(home: Obj | null, records: Obj | null, at: number) {
 
 export type Now = ReturnType<typeof trim>
 
-/** GET /api/now  Yu's live state, one trimmed object; a source that fails leaves its parts null */
+/** GET /api/now  Neil's live state, one trimmed object; a source that fails leaves its parts null */
 export async function GET(): Promise<Response> {
   const at = Math.floor(Date.now() / 1000)
   const [home, records] = await Promise.all([

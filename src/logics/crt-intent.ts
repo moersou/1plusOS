@@ -15,7 +15,7 @@ export type Intent<R extends Rec = Rec>
     | { k: 'list', head: string, hits: R[], rest?: R[], first?: boolean, miss?: true, lead?: string }
 
 export const REFUSAL = 'NOT IN MY RECORDS.'
-export const WHERE = 'ASAKUSA, TOKYO. CITY LEVEL ONLY.'
+export const WHERE = 'CHONGQING. CITY LEVEL ONLY.'
 
 // the topics the records are about, read off their titles and file names (the posts carry no tags of their own)
 const TOPICS: [string, RegExp][] = [
@@ -71,14 +71,14 @@ export function tune<R extends Rec>(records: R[], year: number | null, topic: st
   }
 }
 
-const JOB = /\b(?:work|works|working|worked|job|jobs|company|companies|employer|employers|employed|employ|employment|boss|office|salary|career|occupation|profession|income|earns?)\b|\bfor (?:a )?living\b|\bday ?jobs?\b|\bmakes? (?:a )?(?:living|money)\b|\bfor money\b|\bwhat (?:do|does) (?:you|he|pseudoyu|yu|(?:the )?admin) do\W*$|工作|公司|上班|职业|老板|单位|干什么的|做什么的|干哪行|谋生|收入|工资|薪水|赚钱|养活/
+const JOB = /\b(?:work|works|working|worked|job|jobs|company|companies|employer|employers|employed|employ|employment|boss|office|salary|career|occupation|profession|income|earns?)\b|\bfor (?:a )?living\b|\bday ?jobs?\b|\bmakes? (?:a )?(?:living|money)\b|\bfor money\b|\bwhat (?:do|does) (?:you|he|neil|pseudoyu|yu|(?:the )?admin) do\W*$|工作|公司|上班|职业|老板|单位|干什么的|做什么的|干哪行|谋生|收入|工资|薪水|赚钱|养活/
 /** Whether a line asks about work: LOCATE (locate.ts) leaves these to the one refusal */
 export const asksWork = (q: string) => JOB.test(q.toLowerCase())
 const PHOTO = /\b(?:photos?|pictures?)\b|照片|相册/
 const HOUSE = /\b(?:house|home|flat|apartment|rooms?|cameras?|cams?)\b|房子|房间|你家|家里|^家$|摄像头/
 const DAILY = /\b(?:daily|today|feed)\b|日常|今天/
 const READ = /\b(?:read|recommend|recommendation|suggest)\b|推荐|看什么|读什么/
-const WHO = /^who\b|\bwho (?:is|are)\b|^about(?: (?:you|pseudoyu|yu|him))?\W*$|你是谁|关于你|^pseudoyu\W*$/
+const WHO = /^who\b|\bwho (?:is|are)\b|^about(?: (?:you|neil|pseudoyu|yu|him))?\W*$|你是谁|关于你|^(?:neil|pseudoyu)\W*$/
 const SELF = /\bwho are you\b|^what are you\W*$|你是谁|你是什么/
 export const SELF_LINES = [
   'I AM THE MACHINE.',
@@ -117,7 +117,7 @@ const FILLER = new Set(`a an the of in on for from to by with and or is are was 
   written write wrote articles article year it its this that these those they them their he him his she her we us our not no
   so very too just also than then into out over at as if but because all more most much many can could would should will
   may might must get got make made know think tell say said want need like ever never always still go goes going went come
-  came take took give gave see look really pseudoyu yu admin site machine`.split(/\s+/))
+  came take took give gave see look really neil pseudoyu yu admin site machine`.split(/\s+/))
 const CJK_FILLER = /关于|的|文章|有没有|[有吗找年你我呢]|什么|为什么|怎么|如何|一下/g
 
 /** What a line in plain words asks for; `now` is the current year */
@@ -174,8 +174,8 @@ export function intent<R extends Rec>(q: string, records: R[], now = new Date().
     return {
       k: 'say',
       lines: [
-        'ADMIN    PSEUDOYU · CLASS ADMIN',
-        'CITY     ASAKUSA, TOKYO',
+        'ADMIN    NEIL · CLASS ADMIN',
+        'CITY     CHONGQING',
         `RECORDS  ${records.length}${first
           ? ` SINCE ${first}`
           : ''}`,

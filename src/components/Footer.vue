@@ -4,7 +4,6 @@ import { iconFor } from '~/logics/machine'
 import { showFiles } from '~/logics/show'
 
 const LINKS = [
-  ['About', '/#whoami'],
   ['Friends', '/friends'],
   ['Media', '/media'],
 ] as const
@@ -20,7 +19,7 @@ const WipeClock = later(() => import('./WipeClock.vue'))
       <p>Every record here is kept. That is how it remembers.</p>
       <p>
         <!-- the tally's place is held from the first paint (.fc), so its coming moves nothing, wrapped or not -->
-        <a class="a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · 2020–present © <span class="by">pseudoyu</span> <span class="fc"><FindsCount /></span>
+        <a class="a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · 2020–present © <span class="by">Neil</span> <span class="fc"><FindsCount /></span>
       </p>
       <!-- it was wiped every night, so it printed itself out: /daily keeps one printout a day. The clock is last on its
            line, and its place is held from the first paint (.wc), so its coming and its width move nothing -->
@@ -42,7 +41,7 @@ const WipeClock = later(() => import('./WipeClock.vue'))
         <img class="ico" :src="iconFor(to)" alt="" width="16" height="16">{{ name }}
       </RouterLink>
       <a class="a" href="/feed.xml" target="_blank"><img class="ico" :src="iconFor('rss')" alt="" width="16" height="16">RSS</a>
-      <a class="a" href="https://github.com/pseudoyu" target="_blank"><img class="ico" :src="iconFor('github')" alt="" width="16" height="16">GitHub</a>
+      <a class="a" href="https://github.com/moersou" target="_blank"><img class="ico" :src="iconFor('github')" alt="" width="16" height="16">GitHub</a>
     </nav>
   </footer>
 </template>

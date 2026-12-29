@@ -12,7 +12,7 @@ export type Sfx
     | 'press' | 'feed' | 'tear' | 'paper' | 'lift' | 'hangup' | 'dtmf' | 'tape' | 'sweep' | 'unsweep' | 'samaritan'
     | 'blip' | 'ring'
 
-// how loud they play, of the file's own level: everything at 40% (Yu 12-06, it was too loud at full), the taps and
+// how loud they play, of the file's own level: everything at 40% (Neil 12-06, it was too loud at full), the taps and
 // switches that come in runs (keys, knobs, channel changes, a feed typing in) lower still and cut shorter
 const LEVEL = 0.4
 const SOFT = 0.25
@@ -33,7 +33,7 @@ const SOFT_SET = new Set<Sfx>([
 ])
 // and some say nothing at all: the ones that come on their own, again and again (a relay tick a character, a blip each
 // row of the feed or each thing the frame locks on, a key's release after its press). Restraint: a sound answers
-// something the visitor did, once (Yu 12-06)
+// something the visitor did, once (Neil 12-06)
 const OFF = new Set<Sfx>(['tick', 'rx', 'blip', 'keyUp'])
 // a sound cut short fades over its last 25 ms, so the cut makes no click
 const FADE = 0.025

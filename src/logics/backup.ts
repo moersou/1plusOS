@@ -1,14 +1,14 @@
 // The Machine's memory was compressed every night, so it printed itself out and had the day typed back in. Here each
-// Tokyo day is one printed backup: /daily cuts its feed at the day, the desk's printer runs off today's, the footer
+// Beijing day is one printed backup: /daily cuts its feed at the day, the desk's printer runs off today's, the footer
 // counts down to the next compression (MachineLayer's wipe runs on the same turn of the day). Pure, so a test runs it
 import { jst, jstDay } from './jst'
 
 const DAY = 864e5
-const H9 = 9 * 36e5
+const H8 = 8 * 36e5
 
-/** ms left until 00:00 in Tokyo; a full day at the stroke itself */
+/** ms left until 00:00 in Beijing; a full day at the stroke itself */
 export function untilWipe(t = Date.now()) {
-  return DAY - ((t + H9) % DAY)
+  return DAY - ((t + H8) % DAY)
 }
 
 /** HH:MM:SS of a span, rounded up to the second, so the stroke reads 00:00:00 only once it has come */
@@ -18,12 +18,12 @@ export function hms(ms: number) {
 }
 
 export interface Backup<T> {
-  /** the Tokyo day, YYYY-MM-DD */
+  /** the Beijing day, YYYY-MM-DD */
   day: string
   posts: T[]
 }
 
-/** A feed, newest first, cut into its Tokyo days; the order inside each day is the feed's */
+/** A feed, newest first, cut into its Beijing days; the order inside each day is the feed's */
 export function backups<T extends { datetime: string }>(posts: T[]): Backup<T>[] {
   const out: Backup<T>[] = []
   for (const p of posts) {
@@ -51,7 +51,7 @@ export function backupLine(day: string, n: number) {
 
 const norm = (p: string) => p.replace(/\/$/, '')
 
-/** When this visitor last read each record to the end: its path to Tokyo's date (YYYY-MM-DD) and HH:MM, from the reads kept here */
+/** When this visitor last read each record to the end: its path to Beijing's date (YYYY-MM-DD) and HH:MM, from the reads kept here */
 export function lastSeen(reads: { p: string, at: number }[]) {
   const m = new Map<string, { day: string, hm: string, at: number }>()
   for (const r of reads) {

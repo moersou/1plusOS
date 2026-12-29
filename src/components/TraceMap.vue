@@ -2,7 +2,7 @@
 import { asakusaDay } from '~/logics/eggs'
 import { jstDay } from '~/logics/machine'
 
-// Where pseudoyu has lived, city level only, as the Machine would show it: each city a fix at its real latitude and
+// Where Neil has lived, city level only, as the Machine would show it: each city a fix at its real latitude and
 // longitude on a graticule (the background map's own type), white brackets round each, one solid line through them in
 // the order lived, the last (now) in the theme's yellow, tagged ADMIN. Drawn on the page like the map, no case of its
 // own, so the monitor stays the one object in the hero. Decorative: the sentence beside it says the city in words, so it takes no keyboard focus
@@ -250,7 +250,7 @@ polyline {
   color: var(--color-on-sel);
   background: var(--color-sel);
 }
-/* the sea between the coast and Tokyo holds the readout */
+/* the sea between the coast and Beijing holds the readout */
 .last {
   position: absolute;
   left: 42%;

@@ -129,7 +129,7 @@ function buildPhone(ctx: Ctx, o: Things): Thing {
     c.fillStyle = TOKEN.edgeK
     c.font = `600 30px ${MONO}`
     c.textBaseline = 'middle'
-    c.fillText('PSEUDOYU', 34, 52)
+    c.fillText('NEIL', 34, 52)
     c.strokeStyle = 'rgba(59,54,45,0.55)'
     c.lineWidth = 2
     c.strokeRect(40, 318, w - 80, 352)
@@ -517,7 +517,7 @@ function buildPrinter(ctx: Ctx, o: Things): Thing {
     c.fillStyle = TOKEN.edgeK
     c.font = `600 34px ${MONO}`
     c.textBaseline = 'middle'
-    c.fillText('PSEUDOYU', 26, 50)
+    c.fillText('NEIL', 26, 50)
     c.fillStyle = 'rgba(59,54,45,0.75)'
     c.font = `500 24px ${MONO}`
     c.fillText('DAILY · INTERCEPTS', 26, 92)
@@ -569,9 +569,9 @@ function buildPrinter(ctx: Ctx, o: Things): Thing {
     c.textBaseline = 'top'
     c.textAlign = 'center'
     c.font = `600 22px ${MONO}`
-    c.fillText('@PSEUDOYULIFE', w / 2, 0.8 * PPC)
+    c.fillText('@NEILLIFE', w / 2, 0.8 * PPC)
     c.font = `500 15px ${MONO}`
-    c.fillText('INTERCEPTS · JST', w / 2, 1.6 * PPC)
+    c.fillText('INTERCEPTS · CST', w / 2, 1.6 * PPC)
     c.setLineDash([5, 4])
     c.strokeStyle = '#2a2722'
     c.beginPath()

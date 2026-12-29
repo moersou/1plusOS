@@ -6,18 +6,11 @@
 
   <p class="acts">
     <a
-      href="https://github.com/sponsors/pseudoyu"
+      href="https://github.com/sponsors/moersou"
       target="_blank"
       class="btn ask"
     >
-      Sponsor to support pseudoyu
-    </a>
-    <a
-      href="https://afdian.com/a/pseudoyu"
-      target="_blank"
-      class="btn"
-    >
-      Support me on Afdian
+      Sponsor to support Neil
     </a>
   </p>
 </template>

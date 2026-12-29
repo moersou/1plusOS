@@ -64,7 +64,7 @@ export async function fetchHtml(url: string): Promise<string> {
   const response = await fetch(url, {
     headers: {
       'accept': 'text/html',
-      'user-agent': 'Mozilla/5.0 (compatible; pseudoyu.com/daily)',
+      'user-agent': 'Mozilla/5.0 (compatible; 1plus.me/daily)',
     },
     signal: AbortSignal.timeout(10_000),
   })

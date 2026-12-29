@@ -27,7 +27,7 @@ export const wpm = (r: Pick<Read, 'w' | 'ms'>) => r.w / Math.max(1, r.ms / 6e4)
 export function verdict(earlier: Read[], cur: Read) {
   const before = earlier.filter(r => r.p === cur.p).sort((a, b) => b.at - a.at)[0]
   if (before)
-    // the day in Tokyo, as every date on the site
+    // the day in Beijing, as every date on the site
     return `YOU READ THIS ONE BEFORE, ON ${new Date(before.at + 9 * 36e5).toISOString().slice(5, 10)}`
   if (!earlier.length)
     return 'THE FIRST RECORD YOU READ TO THE END'

@@ -9,15 +9,14 @@ import { MANIFEST, manifest } from './machine-manifest'
 
 const OUT = 'api/_data/records.json'
 
-// from the old /about and the cities on home: who, where, the site. No job, no employer, no years a work history could hang on
+// public facts about the site and its admin. No job, no employer, no years a work history could hang on
 const ABOUT = [
-  'Handle pseudoyu. The blog is mostly in Chinese.',
-  'The name: a "pseudo" prefix picked when registering at HKU; a pseudo Yu.',
-  'Studied at HKU (Hong Kong).',
-  'Cities, in order: Suqian, Hangzhou, Hong Kong, Beijing, Tokyo. Now Asakusa, Tokyo.',
-  'The site began on WordPress, moved to a WeChat account, then Hugo, now Vue and Vite on Vercel.',
-  'Elsewhere: github.com/pseudoyu, the Telegram channel @pseudoyulife (the Daily feed at /daily).',
-  'Sections: /posts /notes /talks /daily /projects /media /photos /friends /chat /house; the admin\'s file at /#whoami.',
+  'Handle Neil. The site is 1plus.me.',
+  'Location: Chongqing. Timezone: Asia/Shanghai (Beijing time).',
+  'The blog is mostly in Chinese.',
+  'The site runs on Vue and Vite on Vercel.',
+  'Elsewhere: github.com/moersou, helloneilzee@gmail.com.',
+  'Sections: /posts /notes /talks /daily /media /photos /friends /chat /house.',
 ]
 
 async function run() {

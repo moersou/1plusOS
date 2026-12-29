@@ -17,9 +17,3 @@ declare module 'virtual:admin-notes' {
   const notes: { d: string, t: string, kind: string }[]
   export default notes
 }
-
-declare module 'virtual:projects' {
-  /** the projects list's groups, each with its projects' names */
-  const groups: Record<string, string[]>
-  export default groups
-}

@@ -3,7 +3,7 @@ import { found } from '~/logics/finds'
 import { sfx } from '~/logics/sound'
 import { talks } from '../../data/talks'
 
-// Talks as tapes: each spine is one time pseudoyu spoke somewhere. Pick one and it goes into the deck
+// Talks as tapes: each spine is one time Neil spoke somewhere. Pick one and it goes into the deck
 const tapes = talks
   .flatMap(t => t.presentations.map(p => ({
     title: t.title,

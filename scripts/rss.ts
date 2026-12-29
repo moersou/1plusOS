@@ -7,10 +7,10 @@ import fs from 'fs-extra'
 import matter from 'gray-matter'
 import MarkdownIt from 'markdown-it'
 
-const DOMAIN = 'https://www.pseudoyu.com'
+const DOMAIN = 'https://1plus.me'
 const AUTHOR = {
-  name: 'pseudoyu',
-  email: 'pseudoyu@connect.hku.hk',
+  name: 'Neil',
+  email: 'helloneilzee@gmail.com',
   link: DOMAIN,
 }
 const markdown = MarkdownIt({
@@ -27,15 +27,15 @@ async function buildBlogRSS() {
   const files = await fg(['pages/posts/*.md', 'pages/zh/**/*.md'])
 
   const options = {
-    title: 'pseudoyu',
-    description: 'Posts by pseudoyu, indie developer & AI enthusiast in Asakusa, Tokyo. Since 2020.',
-    id: 'https://www.pseudoyu.com/',
-    link: 'https://www.pseudoyu.com/',
-    copyright: 'CC BY-NC-SA 4.0 2020 © pseudoyu',
+    title: 'Neil',
+    description: 'Posts by Neil, indie developer & AI enthusiast in Chongqing. Since 2020.',
+    id: 'https://1plus.me/',
+    link: 'https://1plus.me/',
+    copyright: 'CC BY-NC-SA 4.0 2020 © Neil',
     feedLinks: {
-      json: 'https://www.pseudoyu.com/feed.json',
-      atom: 'https://www.pseudoyu.com/feed.atom',
-      rss: 'https://www.pseudoyu.com/feed.xml',
+      json: 'https://1plus.me/feed.json',
+      atom: 'https://1plus.me/feed.atom',
+      rss: 'https://1plus.me/feed.xml',
     },
   }
   const posts: any[] = (
@@ -85,8 +85,8 @@ async function buildBlogRSS() {
 
 async function writeFeed(name: string, options: FeedOptions, items: Item[]) {
   options.author = AUTHOR
-  options.image = 'https://www.pseudoyu.com/avatar.webp'
-  options.favicon = 'https://www.pseudoyu.com/favicon.ico'
+  options.image = 'https://1plus.me/avatar.webp'
+  options.favicon = 'https://1plus.me/favicon.ico'
 
   const feed = new Feed(options)
 

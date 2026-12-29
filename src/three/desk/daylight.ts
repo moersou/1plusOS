@@ -1,4 +1,4 @@
-// The desk's light from the sky over Asakusa (src/logics/sky.ts): where the sun is, mapped into the room so that at
+// The desk's light from the sky over Chongqing (src/logics/sky.ts): where the sun is, mapped into the room so that at
 // 15:30 it comes through the window at the top left, and what that makes of the room. After dark the same window lets in
 // a cool navy moonlight, so the desk and the edges of things still read. Pure rules, checked without a browser.
 
@@ -17,7 +17,7 @@ export interface RoomSun {
 const R = Math.PI / 180
 const MIN = 6e4
 const DAY = 864e5
-const JST = 9 * 3600e3
+const CST = 8 * 3600e3
 const mix = (a: number, b: number, k: number) => a + (b - a) * k
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 function smooth(e0: number, e1: number, x: number) {
@@ -25,8 +25,8 @@ function smooth(e0: number, e1: number, x: number) {
   return t * t * (3 - 2 * t)
 }
 
-/** the sun's azimuth at 15:30, which the room turns to its window at the top left */
-const AZ_1530 = 232
+/** the sun's azimuth at 15:30 in Chongqing, which the room turns to its window at the top left */
+const AZ_1530 = 222
 /** the moon: higher than the late sun, through the same window; navy, in linear RGB */
 const MOON_EL = 36
 const MOON: [number, number, number] = [0.3, 0.42, 0.95]
@@ -49,7 +49,7 @@ export function roomSun(elevation: number, azimuth: number): RoomSun {
   // the long way round is the night side, where nothing lights the desk
   const from = ((azimuth - AZ_1530) % 360 + 540) % 360 - 180
   const az = clamp(-168 - from * 0.5, -205, -115) * R
-  const el = clamp(12 + Math.max(0, elevation) * 1.1, 12, 50) * R
+  const el = clamp(12 + Math.max(0, elevation) * 0.4, 12, 50) * R
   const sun = toward(az, el)
   const moon = toward(-168 * R, MOON_EL * R)
   // warm white high up, amber as it nears the horizon
@@ -79,9 +79,9 @@ export function roomSun(elevation: number, azimuth: number): RoomSun {
   }
 }
 
-/** The morning a rewind runs back to: 08:30 in Tokyo, the last one at least an hour before `t` (ms) */
+/** The morning a rewind runs back to: 08:30 in Beijing, the last one at least an hour before `t` (ms) */
 export function morningOf(t: number) {
-  const m = Math.floor((t + JST) / DAY) * DAY - JST + 510 * MIN
+  const m = Math.floor((t + CST) / DAY) * DAY - CST + 510 * MIN
   return m > t - 60 * MIN
     ? m - DAY
     : m

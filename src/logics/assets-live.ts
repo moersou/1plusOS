@@ -133,7 +133,7 @@ export function useAssets(el: MaybeElementRef) {
   /** numbers given out today, the day's census */
   const seen = computed(() => (roster.value?.next ?? 1) - 1)
   const idle = computed(() => {
-    const h = new Date(Date.now() + 9 * 3600e3).getUTCHours()
+    const h = new Date(Date.now() + 8 * 3600e3).getUTCHours()
     return h % 6 === 3
       ? RARE
       : 'ALL ASSETS IDLE'

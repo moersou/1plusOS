@@ -203,7 +203,7 @@ export default defineConfig({
       frontmatterPreprocess(frontmatter, options, id, defaults) {
         const page = previews.get(routeOf(id))
         if (page)
-          Object.assign(frontmatter, ogMeta(page, String(frontmatter.ogTitle || frontmatter.title || 'pseudoyu')))
+          Object.assign(frontmatter, ogMeta(page, String(frontmatter.ogTitle || frontmatter.title || '1PLUS')))
         const head = defaults(frontmatter, options)
         return { head, frontmatter }
       },

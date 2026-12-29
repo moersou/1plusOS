@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import manifest from './show-manifest.json'
 
-// Slots Yu can fill with files of their own (public/assets/show/README.md). The manifest is bundled, so an empty
+// Slots Neil can fill with files of their own (public/assets/show/README.md). The manifest is bundled, so an empty
 // slot costs no request; an image slot not listed falls back to what we draw, a sound slot not listed is silent. It
 // lives here, not beside the files: Vite won't bundle a JSON imported from public/
 export const SOUNDS = [

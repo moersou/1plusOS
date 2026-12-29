@@ -17,7 +17,7 @@ export function bootLines(records: MachineRecord[]): TermLine[] {
     out.push({ t: `ON THIS DAY · ${then.date.slice(0, 4)} · ${then.title}`, to: then.path })
     found('on-this-day')
   }
-  // B4: the year's first boot says so on New Year's Day, Tokyo time
+  // B4: the year's first boot says so on New Year's Day, Beijing time
   const today = jstDay()
   if (asakusaDay(today) === 'new-year')
     out.push({ t: `${today.slice(0, 4)} · THE YEAR'S FIRST LINE. THE ARCHIVE CONTINUES.`, c: 'ok' })

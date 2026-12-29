@@ -9,7 +9,7 @@ import { trim } from '../now.js'
 // What the Analog Interface app (github.com/pseudoyu/analog-interface) reads from the site. Renaming or dropping
 // any of these breaks the app already installed on someone's Mac; the ask line kinds {x} {e} {imgs} are in ask.test.ts
 
-const SITE = 'https://www.pseudoyu.com'
+const SITE = 'https://1plus.me'
 
 function ask(body: object) {
   return POST(new Request(`${SITE}/api/ask`, {
@@ -30,7 +30,7 @@ describe('ask, asked by the app', () => {
 
   it('counts the app apart and answers in the same lines', async () => {
     const lines = logged()
-    const res = await ask({ q: 'who is pseudoyu', cls: 'IRRELEVANT', client: 'app' })
+    const res = await ask({ q: 'who is neil', cls: 'IRRELEVANT', client: 'app' })
     assert.equal(res.status, 200)
     const [first] = (await res.text()).trim().split('\n').map(l => JSON.parse(l))
     assert.equal(typeof first.t, 'string')
@@ -39,8 +39,8 @@ describe('ask, asked by the app', () => {
 
   it('counts the site, or any other client, as before', async () => {
     const lines = logged()
-    await ask({ q: 'who is pseudoyu' })
-    await ask({ q: 'who is pseudoyu', client: 'evil\nask: forged' })
+    await ask({ q: 'who is neil' })
+    await ask({ q: 'who is neil', client: 'evil\nask: forged' })
     assert.deepEqual(lines, ['ask: boot answer', 'ask: boot answer'])
   })
 })

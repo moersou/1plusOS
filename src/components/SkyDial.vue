@@ -3,7 +3,7 @@ import { found } from '~/logics/finds'
 import { say } from '~/logics/machine'
 import { clock, crossing, replay, sky, skyMode } from '~/logics/sky'
 
-// The one control for the look: every choice is a time in Tokyo, the look is the sun over Asakusa then. The cell
+// The one control for the look: every choice is a time in Beijing, the look is the sun over Chongqing then. The cell
 // shows that time and the phase; it opens the dial: Live, Paper, Screen, and a 24h strip of today's sun to drag
 // (SkyStrip, which the desk's window bar has too). The dial is SkyPop, in its own chunk: fetched as the cell is pointed
 // at or focused, so it is there by the click
@@ -29,12 +29,12 @@ function close(back = true) {
 
 // ---- the moments: each once a visit, none of them contact ----
 onMounted(() => {
-  // a visitor whose clock is not Tokyo's, whose day is Asakusa's night or the other way round: why the site looks so
+  // a visitor whose clock is not Beijing's, whose day is Chongqing's night or the other way round: why the site looks so
   const h = new Date().getHours()
-  if (skyMode.value === 'live' && new Date().getTimezoneOffset() !== -540
+  if (skyMode.value === 'live' && new Date().getTimezoneOffset() !== -480
     && sky.value.dark === (h >= 7 && h < 19) && !sessionStorage.getItem('poi-sky-told')) {
     sessionStorage.setItem('poi-sky-told', '1')
-    say(`ASAKUSA TIME · ${sky.value.jst} JST · ${PHASE.value}`, 10000)
+    say(`CHONGQING TIME · ${sky.value.jst} CST · ${PHASE.value}`, 10000)
   }
 })
 const told = new Set<string>()
@@ -42,8 +42,8 @@ watch(crossing, (c) => {
   if (c && !told.has(c.kind)) {
     told.add(c.kind)
     say(c.kind === 'SUNSET'
-      ? 'SUNSET OVER ASAKUSA · NIGHT OPTICS'
-      : 'SUNRISE OVER ASAKUSA · DAY OPTICS', 12000)
+      ? 'SUNSET OVER CHONGQING · NIGHT OPTICS'
+      : 'SUNRISE OVER CHONGQING · DAY OPTICS', 12000)
     found('night-crossing')
   }
 })
@@ -53,7 +53,7 @@ watch(crossing, (c) => {
   <span class="sky">
     <button
       ref="cell" class="cell sky-cell" :aria-expanded="open" aria-haspopup="dialog"
-      :aria-label="`Asakusa time ${clock}${replay ? `, replaying ${sky.jst}` : ''}, ${sky.phase}: choose the look`" @click="toggle" @pointerenter="popFile" @focus="popFile"
+      :aria-label="`Chongqing time ${clock}${replay ? `, replaying ${sky.jst}` : ''}, ${sky.phase}: choose the look`" @click="toggle" @pointerenter="popFile" @focus="popFile"
     >
       <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true">
         <template v-if="up">
@@ -62,7 +62,7 @@ watch(crossing, (c) => {
         </template>
         <path v-else d="M8.6 9.2A4.5 4.5 0 0 1 4.4 1.6A4.5 4.5 0 1 0 10.6 7.6A4.5 4.5 0 0 1 8.6 9.2Z" />
       </svg>
-      <span class="t"><b>{{ clock }}</b><span class="sky-tz"> JST</span><span class="sky-ph"> · <span class="sky-phase">{{ replay || PHASE }}</span></span></span>
+      <span class="t"><b>{{ clock }}</b><span class="sky-tz"> CST</span><span class="sky-ph"> · <span class="sky-phase">{{ replay || PHASE }}</span></span></span>
     </button>
     <SkyPop v-if="open" :cell="cell" @close="close" />
   </span>

@@ -7,18 +7,18 @@ import { found } from '~/logics/finds'
 import { say } from '~/logics/machine'
 import { useNow } from '~/logics/now'
 
-// The Machine's view of its admin, live from Yu's computers (/api/now): at the desk or away, how many agents are at
-// work and of what kind (never on what), the three computers, the song on the line, and the sky over Asakusa.
+// The Machine's view of its admin, live from Neil's computers (/api/now): at the desk or away, how many agents are at
+// work and of what kind (never on what), the three computers, the song on the line, and the sky over Chongqing.
 // Every panel keeps its size from the first paint: nothing moves when the feed comes in, or when it never does
 const root = ref<HTMLElement>()
 const { now, down } = useNow(root)
 const seen = useElementVisibility(root)
 
 const wait = computed(() => down.value ? 'NO SIGNAL' : 'ACQUIRING…')
-const jst = (s: number) => new Date(s * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' })
+const jst = (s: number) => new Date(s * 1000).toLocaleTimeString('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit' })
 // heyanpo shows every reading five minutes late
 const asOf = computed(() => now.value
-  ? `AS OF ${jst(now.value.at - 300)} JST`
+  ? `AS OF ${jst(now.value.at - 300)} CST`
   : '')
 
 // the assets get denser as they grow, in a field of fixed size: four big tiles, then eight in rows, then one row of
@@ -159,7 +159,7 @@ function question(e: Event) {
   const i = live.findIndex(a => a.no === questioned.value)
   const a = live.find(a => a.no === hit) ?? live[(i + 1) % live.length]
   questioned.value = a.no
-  say(`${named(a)} · ${a.k.toUpperCase()} · ACQUIRED ${jst(a.t / 1000)} JST · ASSIGNMENT: CLASSIFIED`)
+  say(`${named(a)} · ${a.k.toUpperCase()} · ACQUIRED ${jst(a.t / 1000)} CST · ASSIGNMENT: CLASSIFIED`)
   found('asset-file')
 }
 
@@ -249,7 +249,7 @@ const leaves = computed(() => {
     </div>
     <h2>The admin, under watch</h2>
     <p class="lead">
-      At the desk or away, the agents at work, three computers, the song on the line and the sky over Asakusa.
+      At the desk or away, the agents at work, three computers, the song on the line and the sky over Chongqing.
     </p>
     <div class="grid">
       <div class="win p admin">
@@ -270,7 +270,7 @@ const leaves = computed(() => {
             <dt>Screen</dt>
             <dd>{{ now.admin.screen == null ? '—' : now.admin.screen ? 'SCREEN ON' : 'SCREEN OFF' }}</dd>
             <dt>Class</dt>
-            <dd>ADMIN · ASAKUSA</dd>
+            <dd>ADMIN · CHONGQING</dd>
           </dl>
           <div v-else class="wait">
             {{ wait }}
@@ -405,7 +405,7 @@ const leaves = computed(() => {
 
       <div class="win p sky">
         <div class="wbar">
-          <span>Asakusa</span><span class="grow" /><span class="meta">{{ sky ? 'TOKYO · JST' : '' }}</span>
+          <span>Chongqing</span><span class="grow" /><span class="meta">{{ sky ? 'BEIJING · CST' : '' }}</span>
         </div>
         <div class="bd">
           <template v-if="sky">
@@ -903,7 +903,7 @@ const leaves = computed(() => {
   text-underline-offset: 3px;
 }
 
-/* the sky over Asakusa */
+/* the sky over Chongqing */
 .wx {
   display: flex;
   align-items: center;

@@ -64,7 +64,7 @@ export function eggCmd(line: string) {
 /** Finch's aliases: Harold, and a bird. These four the show uses most */
 export const ALIASES = ['WREN', 'CRANE', 'SWIFT', 'PARTRIDGE']
 
-/** Hours and minutes to the next midnight in Tokyo, when the Machine deletes its memory, `21:16` */
+/** Hours and minutes to the next midnight in Beijing, when the Machine deletes its memory, `21:16` */
 export function untilWipe(now: string | number | Date = new Date()) {
   const t = jst(now)
   // whole minutes left, as a countdown shows them
@@ -72,7 +72,7 @@ export function untilWipe(now: string | number | Date = new Date()) {
   return `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`
 }
 
-/** A pattern of life: here again in the Tokyo hour of the first contact (the Number's middle part), on another day */
+/** A pattern of life: here again in the Beijing hour of the first contact (the Number's middle part), on another day */
 export function sameHour(number: string, now: string | number | Date = new Date()) {
   if (!isNumber(number))
     return false
@@ -213,9 +213,9 @@ export function listenFeeds(ch: Feed, path: string | (() => string), both: (ther
   }
 }
 
-// ---- what the visitor typed at the terminal, kept in their browser for the Tokyo day: ryOS keeps its terminal's
+// ---- what the visitor typed at the terminal, kept in their browser for the Beijing day: ryOS keeps its terminal's
 // history across visits; the Machine keeps it until its memory is compressed at midnight ----
-/** The day it was heard in Tokyo, its lines newest first ([hh:mm Tokyo, the line]), and how many the last midnight took */
+/** The day it was heard in Beijing, its lines newest first ([hh:mm Beijing, the line]), and how many the last midnight took */
 export interface Heard {
   day: string
   lines: [string, string][]
@@ -223,7 +223,7 @@ export interface Heard {
 }
 export const HEARD_MAX = 50
 
-/** The lines heard today in Tokyo; a log from an earlier day went at that midnight */
+/** The lines heard today in Beijing; a log from an earlier day went at that midnight */
 export function heardToday(log: Heard | null | undefined, now: string | number | Date = new Date()): [string, string][] {
   return log?.day === jst(now).slice(0, 10)
     ? log.lines
@@ -261,7 +261,7 @@ export function sourceOf(path: string) {
 }
 
 /**
- * Channel 2's prediction, as the Machine gives one: the Tokyo hour the Daily feed speaks in most, with the share of
+ * Channel 2's prediction, as the Machine gives one: the Beijing hour the Daily feed speaks in most, with the share of
  * its intercepts that came in that hour, and how long since the last; none from fewer than five
  */
 export function nextIntercept(ats: string[], now: string | number | Date = new Date()) {

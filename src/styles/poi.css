@@ -85,7 +85,7 @@
   color-scheme: light;
 }
 
-/* the map round the window (SkySurround.vue, SkyMap.vue): Asakusa from overhead, its inks blended by the sun's elevation
+/* the map round the window (SkySurround.vue, SkyMap.vue): Chongqing from overhead, its inks blended by the sun's elevation
    in degrees, --sun, which index.html's head script and SkySurround set on html. Full night below -6 (where the page
    turns Screen), full day from 6 up, dusk and dawn between. The ground (also html's, for overscroll), the river, the
    lanes, streets and avenues, and the marks: cameras, labels, the graticule and the HUD */

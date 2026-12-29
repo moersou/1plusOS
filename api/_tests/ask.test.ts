@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import { LOOKS, norm, tierOf } from '../_lib/tier.js'
 import { MODELS, POST, resetLimits, useSearch } from '../ask.js'
 
-const SITE = 'https://www.pseudoyu.com'
+const SITE = 'https://1plus.me'
 const KEY = 'test-key-not-real'
 const CLAUDE_KEY = 'test-claude-key-not-real'
 const ABORTED = 'SIMULATION ABORTED · PARTIAL ANSWER'
@@ -180,6 +180,7 @@ beforeEach(() => {
   process.env.ANTHROPIC_API_KEY = CLAUDE_KEY
   delete process.env.MACHINE_BLOCK
   delete process.env.VERCEL
+  delete process.env.VERCEL_URL
 })
 afterEach(() => {
   mock.restoreAll()
@@ -191,6 +192,7 @@ afterEach(() => {
   delete process.env.ANTHROPIC_API_KEY
   delete process.env.MACHINE_BLOCK
   delete process.env.VERCEL
+  delete process.env.VERCEL_URL
 })
 
 describe('tierOf', () => {
@@ -231,30 +233,30 @@ describe('tierOf', () => {
       '东京的照片',
     ])
       assert.ok(LOOKS.test(q), q)
-    for (const q of ['tokyo', 'what should I read?', 'who is pseudoyu?'])
+    for (const q of ['tokyo', 'what should I read?', 'who is neil?'])
       assert.ok(!LOOKS.test(q), q)
   })
 })
 
 describe('POST /api/ask', () => {
-  it('answers only the site, this project\'s previews and, outside Vercel, localhost', async () => {
+  it('answers only the site, this deployment\'s previews and, outside Vercel, localhost', async () => {
     stubFetch(stream(['RELEVANT']))
     for (const origin of [
       null,
       'https://evil.example',
-      'http://www.pseudoyu.com',
-      'https://pseudoyu.com.evil.example',
+      'http://www.1plus.me',
+      'https://1plus.me.evil.example',
       'https://other.vercel.app',
-      'https://pseudoyu.vercel.app',
-      'https://pseudoyu-blog.vercel.app.evil.example',
+      'https://1plus-me.vercel.app.evil.example',
       'null',
     ])
       assert.equal((await ask('who are you', { origin })).status, 403, String(origin))
+    const preview = 'https://1plus-me-a1b2c3d4e-moersou.vercel.app'
+    process.env.VERCEL_URL = '1plus-me-a1b2c3d4e-moersou.vercel.app'
     for (const origin of [
       SITE,
-      'https://pseudoyu.com',
-      'https://pseudoyu-blog-a1b2c3d4e-pseudoyu.vercel.app',
-      'https://pseudoyu-blog-git-feat-machine-redesign-pseudoyu.vercel.app',
+      'https://www.1plus.me',
+      preview,
       'http://localhost:3415',
     ])
       assert.equal((await ask(`who are you ${origin}`, { origin })).status, 200, origin)
@@ -288,13 +290,13 @@ describe('POST /api/ask', () => {
     assert.deepEqual(Object.keys(boot).sort(), [
       'what is on the daily feed',
       'what should i read',
-      'who is pseudoyu',
+      'who is neil',
     ])
     const calls = stubFetch(stream(['OK']))
     for (let i = 0; i < 10; i++) {
-      const out = await lines(await ask('Who is pseudoyu?', { ip: '198.51.100.3' }))
+      const out = await lines(await ask('Who is Neil?', { ip: '198.51.100.3' }))
       assert.deepEqual(out, [
-        { t: boot['who is pseudoyu'] },
+        { t: boot['who is neil'] },
       ])
     }
     assert.equal(calls.length, 0)
@@ -346,7 +348,7 @@ describe('POST /api/ask', () => {
     assert.equal(body.messages[0].role, 'user')
     const turn = turnOf(m)
     assert.match(turn, /Agents running: 7 \(claude 6, alma 1\)/)
-    assert.match(turn, /Asakusa weather: 10°C cloudy/)
+    assert.match(turn, /Chongqing weather: 10°C cloudy/)
     assert.match(turn, /The visitor, classified PERSON OF INTEREST, has finished R-\d{3}\./)
     assert.match(turn, /<question>what is the admin doing<\/question>$/)
     assert.doesNotMatch(turn, /Probability: NN%/)
@@ -370,9 +372,9 @@ describe('POST /api/ask', () => {
     MODELS.sim.ms = 30
     const calls = stubFetch((url, init) => isClaude(url)
       ? never(url, init)
-      : stream(['ASAKUSA, TOKYO'])(url, init))
+      : stream(['CHONGQING'])(url, init))
     const out = await lines(await ask('深度 why tokyo'))
-    assert.equal(said(out), `${ABORTED}\nASAKUSA, TOKYO`)
+    assert.equal(said(out), `${ABORTED}\nCHONGQING`)
     assert.deepEqual(models(calls), ['claude-opus-5-5:xhigh', 'gemini-4-neon:streamGenerateContent'])
     assert.equal(bodyOf(calls[1]).max_tokens, 16000)
     assert.match(turnOf(calls[1]), /Probability: NN%/)
@@ -485,9 +487,9 @@ describe('POST /api/ask', () => {
     MODELS.deep.ms = 30
     const calls = stubFetch((url, init) => isClaude(url)
       ? never(url, init)
-      : stream(['ASAKUSA, TOKYO'])(url, init))
+      : stream(['CHONGQING'])(url, init))
     const out = await lines(await ask('why tokyo'))
-    assert.equal(said(out), `${ABORTED}\nASAKUSA, TOKYO`)
+    assert.equal(said(out), `${ABORTED}\nCHONGQING`)
     assert.deepEqual(models(calls), ['claude-opus-5-5:high', 'gemini-4-neon:streamGenerateContent'])
     assert.doesNotMatch(turnOf(calls.at(-1)!), /Probability: NN%/)
     // a fallback is not kept: the same question goes to the models again

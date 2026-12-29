@@ -1,7 +1,7 @@
 ---
-title: 友链
+title: 友链 - 1PLUS
 display: Friends
-description: Friends whose sites pseudoyu keeps reading.
+description: Friends whose sites Neil keeps reading.
 subtitle: Friends whose sites I keep reading. Each name goes to their site.
 cmd: 'associates'
 cmdNote: 'on file'

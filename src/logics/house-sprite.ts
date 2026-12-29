@@ -1,4 +1,4 @@
-// The admin's figure on /house: heyanpo's 16 × 26 pixel Yu (its src/lib/yu.ts, data only), facing the reader, and the
+// The admin's figure on /house: heyanpo's 16 × 26 pixel Neil (its src/lib/yu.ts, data only), facing the reader, and the
 // back and side views drawn here from it, so it faces the way it walks. Feet at the bottom middle
 type Facing = 'down' | 'up' | 'left' | 'right'
 

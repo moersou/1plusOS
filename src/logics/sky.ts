@@ -1,5 +1,5 @@
-// The site's light runs on the sun over Asakusa, wherever the visitor is: public astronomy, nothing about Yu.
-// Every choice is a time in Tokyo (live = now, Paper = 15:30, Screen = 22:00, At = a time picked on the dial); the
+// The site's light runs on the sun over Chongqing, wherever the visitor is: public astronomy, nothing about Neil.
+// Every choice is a time in Beijing (live = now, Paper = 15:30, Screen = 22:00, At = a time picked on the dial); the
 // look follows from the sun then: below -6° (civil twilight) the page is Screen. The desk takes the rest (angle,
 // colour, golden hour) from `sky`. index.html runs the same formula before paint, so keep the two in step.
 import { useLocalStorage } from '@vueuse/core'
@@ -9,7 +9,7 @@ export type Phase = 'night' | 'dawn' | 'day' | 'golden' | 'dusk'
 export type SkyMode = 'live' | 'paper' | 'screen' | 'at'
 export interface Sky {
   at: Date
-  /** the time in Tokyo, HH:MM */
+  /** the time in Beijing, HH:MM */
   jst: string
   elevation: number
   azimuth: number
@@ -19,8 +19,8 @@ export interface Sky {
   sunset: string
 }
 
-export const ASAKUSA = { lat: 35.712, lon: 139.797 }
-const JST = 9 * 3600e3
+export const CHONGQING = { lat: 29.563, lon: 106.5516 }
+const OFFSET = 8 * 3600e3
 const DAY = 864e5
 const R = Math.PI / 180
 /** the looks' fixed times */
@@ -29,7 +29,7 @@ export const PINNED = { paper: '15:30', screen: '22:00' } as const
 const RISE = -0.833
 
 /** NOAA's general solar position (fractional year): elevation and azimuth (from north, clockwise), in degrees */
-export function sunAt(date: Date, { lat, lon } = ASAKUSA) {
+export function sunAt(date: Date, { lat, lon } = CHONGQING) {
   const t = +date
   const y = new Date(t).getUTCFullYear()
   const doy = Math.floor((t - Date.UTC(y, 0, 1)) / DAY)
@@ -58,18 +58,18 @@ export function phaseOf(elevation: number, rising: boolean): Phase {
   return 'day'
 }
 
-/** HH:MM in Tokyo */
+/** HH:MM in Beijing */
 export function jstOf(date: Date) {
-  return new Date(+date + JST).toISOString().slice(11, 16)
+  return new Date(+date + OFFSET).toISOString().slice(11, 16)
 }
-/** Tokyo's midnight on the day of `date`, as an instant */
-function tokyoMidnight(date: Date) {
-  return Math.floor((+date + JST) / DAY) * DAY - JST
+/** Beijing's midnight on the day of `date`, as an instant */
+function beijingMidnight(date: Date) {
+  return Math.floor((+date + OFFSET) / DAY) * DAY - OFFSET
 }
 
-/** sunrise and sunset over Asakusa on the day it is in Tokyo at `date`, as HH:MM JST */
+/** sunrise and sunset over Chongqing on the day it is in Beijing at `date`, as HH:MM CST */
 export function sunTimes(date: Date) {
-  const day = tokyoMidnight(date)
+  const day = beijingMidnight(date)
   const e = (t: number) => sunAt(new Date(t)).elevation - RISE
   const out = { sunrise: '', sunset: '' }
   const step = 15 * 6e4
@@ -94,7 +94,7 @@ export function sunTimes(date: Date) {
   return out
 }
 
-/** the instant a choice stands for: now, or the pinned or picked time on today's date in Tokyo */
+/** the instant a choice stands for: now, or the pinned or picked time on today's date in Beijing */
 export function timeFor(mode: SkyMode, at: string, now: Date) {
   if (mode === 'live')
     return now
@@ -102,7 +102,7 @@ export function timeFor(mode: SkyMode, at: string, now: Date) {
     ? at
     : PINNED[mode]
   const [hh, mm] = hm.split(':').map(Number)
-  return new Date(tokyoMidnight(now) + ((hh || 0) * 60 + (mm || 0)) * 6e4)
+  return new Date(beijingMidnight(now) + ((hh || 0) * 60 + (mm || 0)) * 6e4)
 }
 
 export function replayOf(mode: SkyMode, jst: string) {
@@ -111,9 +111,9 @@ export function replayOf(mode: SkyMode, jst: string) {
     : `REPLAY ${jst}`
 }
 
-/** the next sunrise or sunset over Asakusa after `at`: which, at what time in Tokyo, and how many minutes off */
+/** the next sunrise or sunset over Chongqing after `at`: which, at what time in Beijing, and how many minutes off */
 export function nextTurn(at: Date) {
-  const day = tokyoMidnight(at)
+  const day = beijingMidnight(at)
   for (const d of [day, day + DAY]) {
     const t = sunTimes(new Date(d))
     for (const [kind, hm] of [
@@ -226,7 +226,7 @@ export const skyMode = useLocalStorage<SkyMode>(KEY, 'live')
 export const skyAt = useLocalStorage(`${KEY}-at`, '12:00')
 const now = shallowRef(new Date())
 export const sky = computed<Sky>(() => skyOf(timeFor(skyMode.value, skyAt.value, now.value)))
-/** the time in Tokyo now, whatever the look: a clock never shows a pinned time */
+/** the time in Beijing now, whatever the look: a clock never shows a pinned time */
 export const clock = computed(() => jstOf(now.value))
 /** a pinned or picked look is a replay of that time and says so: 'REPLAY 22:00'; live, '' */
 export const replay = computed(() => replayOf(skyMode.value, sky.value.jst))
@@ -238,7 +238,7 @@ export const LOOKS = [
 ] as const
 /** the sun on a dial's strip is being dragged: the desk follows it closely, and eases once it is let go */
 export const skyHeld = ref(false)
-/** a time on today's dial, in minutes after Tokyo's midnight: the look follows it */
+/** a time on today's dial, in minutes after Beijing's midnight: the look follows it */
 export function pickAt(minutes: number) {
   const v = Math.max(0, Math.min(1439, Math.round(minutes)))
   skyAt.value = `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`

@@ -230,13 +230,6 @@ export const FINDS: Find[] = [
     near: '/',
   },
   {
-    id: 'year-mrz',
-    name: 'MACHINE-READABLE',
-    cat: 'CIPHER',
-    hint: ['THE ADMIN\'S YEAR ENDS IN TWO LINES ONLY I CAN READ.', 'WHOAMI: POINT AT A FIELD OF THE ZONE UNDER THE TRACE, OR TAP IT.'],
-    near: '/',
-  },
-  {
     id: 'asset',
     name: 'ASSET',
     cat: 'CIPHER',
@@ -248,13 +241,6 @@ export const FINDS: Find[] = [
     name: 'BOOK CIPHER',
     cat: 'CIPHER',
     hint: ['SOME BOOTS PRINT NUMBERS IN THREES.', 'RECORD, PARAGRAPH, WORD. TYPE WHAT THEY SPELL INTO THE TERMINAL.'],
-    near: '/',
-  },
-  {
-    id: 'declassified',
-    name: 'DECLASSIFIED',
-    cat: 'CIPHER',
-    hint: ['THE ADMIN\'S FILE HAS A LINE BLACKED OUT.', 'FOOT OF THE FRONT PAGE: HOLD THE BARS, OR TYPE THE NAME\'S FIRST WORD.'],
     near: '/',
   },
   {
@@ -352,7 +338,7 @@ export const FINDS: Find[] = [
     id: 'night-crossing',
     name: 'NIGHT CROSSING',
     cat: 'TIME',
-    hint: ['THE LIGHT HERE FOLLOWS A REAL SKY.', 'BE HERE WHEN THE SUN SETS OR RISES OVER ASAKUSA.'],
+    hint: ['THE LIGHT HERE FOLLOWS A REAL SKY.', 'BE HERE WHEN THE SUN SETS OR RISES OVER CHONGQING.'],
   },
   {
     id: 'on-this-day',
@@ -365,7 +351,7 @@ export const FINDS: Find[] = [
     id: 'memory-compression',
     name: 'MEMORY COMPRESSION',
     cat: 'TIME',
-    hint: ['EVERY NIGHT I FORGET SOMETHING.', 'BE HERE AT MIDNIGHT, TOKYO TIME.'],
+    hint: ['EVERY NIGHT I FORGET SOMETHING.', 'BE HERE AT MIDNIGHT, BEIJING TIME.'],
   },
   {
     id: 'machine-date',
@@ -442,8 +428,6 @@ const SPOTS: Record<string, string> = {
   'borrowed-words': '.booth',
   'audio-intercept': '.tapes',
   'who-built-me': '.foot .by',
-  'declassified': '.rdw',
-  'year-mrz': '.mrz',
   'network': '.rn',
   'asset-acquired': '.prose pre',
 }

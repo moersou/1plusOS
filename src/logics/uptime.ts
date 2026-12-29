@@ -8,7 +8,7 @@ interface Dated {
 }
 
 const DAY = 864e5
-/** Whole Tokyo days from one day to another, both YYYY-MM-DD */
+/** Whole Beijing days from one day to another, both YYYY-MM-DD */
 export function daysBetween(from: string, to: string) {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY)
 }

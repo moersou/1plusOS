@@ -4,7 +4,7 @@ import { say } from './machine'
 
 export type { Now }
 
-// Yu's live state (/api/now, from heyanpo.com, 5 minutes late there). One poll for the whole site: a minute apart
+// Neil's live state (/api/now, from heyanpo.com, 5 minutes late there). One poll for the whole site: a minute apart
 // while something that shows it is on screen, ten minutes apart while only the sky's weather is (it changes slowly),
 // and none while the tab is hidden. The first ask waits for the page to load and go idle; the prerendered HTML never
 // has any of it. Down or offline, everything sits idle

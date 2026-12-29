@@ -41,7 +41,7 @@ function renderFeed(posts: DailyPost[]): string {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     '  <channel>',
-    '    <title>Daily - pseudoyu</title>',
+    '    <title>Daily - Neil</title>',
     `    <link>${SITE}/daily</link>`,
     `    <atom:link href="${SITE}/daily/feed.xml" rel="self" type="application/rss+xml"/>`,
     '    <description>Aggregate the content I consume and create on the Internet.</description>',

@@ -1,6 +1,6 @@
 import { fetchChannel, fetchPost } from './_telegram.js'
 
-// Vercel's CDN keeps each answer for five minutes, like the old daily.pseudoyu.com
+// Vercel's CDN keeps each answer for five minutes, like the old Daily site
 const CACHE = 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600'
 const POST_ID = /^[1-9]\d*$/
 const TAG = /^[\p{L}\p{N}_]+$/u

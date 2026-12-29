@@ -13,21 +13,21 @@ function near(got: string, want: string, by = 3) {
 }
 
 describe('sunTimes', () => {
-  // NAOJ, Tokyo
+  // Chongqing
   it('matches the almanac at the June solstice', () => {
-    const t = sunTimes(new Date('2026-06-21T12:00:00+09:00'))
-    near(t.sunrise, '04:25')
-    near(t.sunset, '19:00')
+    const t = sunTimes(new Date('2026-06-21T12:00:00+08:00'))
+    near(t.sunrise, '05:54')
+    near(t.sunset, '19:56')
   })
   it('matches the almanac at the December solstice', () => {
-    const t = sunTimes(new Date('2026-12-21T12:00:00+09:00'))
-    near(t.sunrise, '06:47')
-    near(t.sunset, '16:32')
+    const t = sunTimes(new Date('2026-12-21T12:00:00+08:00'))
+    near(t.sunrise, '07:44')
+    near(t.sunset, '17:59')
   })
-  it('takes the day it is in Tokyo, not where the clock is', () => {
-    // 23:30 on the 20th in New York is already the 21st in Tokyo
+  it('takes the day it is in Beijing, not where the clock is', () => {
+    // 23:30 on the 20th in New York is already the 21st in Beijing
     const t = sunTimes(new Date('2026-12-20T23:30:00-05:00'))
-    near(t.sunrise, '06:47')
+    near(t.sunrise, '07:44')
   })
 })
 
@@ -45,41 +45,41 @@ describe('phaseOf', () => {
     assert.equal(phaseOf(5, true), 'day')
   })
   it('is dark below civil twilight only', () => {
-    assert.equal(skyOf(new Date('2026-12-06T16:45:00+09:00')).dark, false)
-    assert.equal(skyOf(new Date('2026-12-06T17:10:00+09:00')).dark, true)
-    assert.equal(skyOf(new Date('2026-12-06T16:00:00+09:00')).phase, 'golden')
-    assert.equal(skyOf(new Date('2026-12-06T06:20:00+09:00')).phase, 'dawn')
+    assert.equal(skyOf(new Date('2026-12-06T18:20:00+08:00')).dark, false)
+    assert.equal(skyOf(new Date('2026-12-06T18:25:00+08:00')).dark, true)
+    assert.equal(skyOf(new Date('2026-12-06T17:50:00+08:00')).phase, 'golden')
+    assert.equal(skyOf(new Date('2026-12-06T07:34:00+08:00')).phase, 'dawn')
   })
   it('puts the noon sun in the south', () => {
-    const s = sunAt(new Date('2026-06-21T11:43:00+09:00'))
+    const s = sunAt(new Date('2026-06-21T12:55:00+08:00'))
     assert.ok(Math.abs(s.azimuth - 180) < 5)
-    assert.ok(s.elevation > 77 && s.elevation < 78.5)
+    assert.ok(s.elevation > 83 && s.elevation < 84.5)
   })
 })
 
 describe('timeFor', () => {
-  const now = new Date('2026-12-06T13:05:00+09:00')
-  it('maps each choice to its time in Tokyo', () => {
+  const now = new Date('2026-12-06T13:05:00+08:00')
+  it('maps each choice to its time in Beijing', () => {
     assert.equal(+timeFor('live', '08:00', now), +now)
-    assert.equal(+timeFor('paper', '08:00', now), +new Date('2026-12-06T15:30:00+09:00'))
-    assert.equal(+timeFor('screen', '08:00', now), +new Date('2026-12-06T22:00:00+09:00'))
-    assert.equal(+timeFor('at', '08:15', now), +new Date('2026-12-06T08:15:00+09:00'))
+    assert.equal(+timeFor('paper', '08:00', now), +new Date('2026-12-06T15:30:00+08:00'))
+    assert.equal(+timeFor('screen', '08:00', now), +new Date('2026-12-06T22:00:00+08:00'))
+    assert.equal(+timeFor('at', '08:15', now), +new Date('2026-12-06T08:15:00+08:00'))
   })
   it('gives Paper light and Screen dark on any day', () => {
     for (const d of ['2026-06-21', '2026-12-21', '2026-03-20']) {
-      const at = new Date(`${d}T12:00:00+09:00`)
+      const at = new Date(`${d}T12:00:00+08:00`)
       assert.equal(skyOf(timeFor('paper', '', at)).dark, false)
       assert.equal(skyOf(timeFor('screen', '', at)).dark, true)
     }
   })
-  it('gives a visitor anywhere Tokyo\'s sky', () => {
-    // noon in New York is 02:00 in Tokyo: night, whatever TZ this runs in
+  it('gives a visitor anywhere Beijing\'s sky', () => {
+    // noon in New York is 01:00 in Beijing: night, whatever TZ this runs in
     const s = skyOf(timeFor('live', '', new Date('2026-12-06T12:00:00-05:00')))
-    assert.equal(s.jst, '02:00')
+    assert.equal(s.jst, '01:00')
     assert.equal(s.phase, 'night')
     assert.equal(s.dark, true)
-    // a pinned look is Tokyo's date too: 21:00 in New York is already the next day there
-    assert.equal(+timeFor('paper', '', new Date('2026-12-06T21:00:00-05:00')), +new Date('2026-12-07T15:30:00+09:00'))
+    // a pinned look is Beijing's date too: 21:00 in New York is already the next day there
+    assert.equal(+timeFor('paper', '', new Date('2026-12-06T21:00:00-05:00')), +new Date('2026-12-07T15:30:00+08:00'))
   })
 })
 

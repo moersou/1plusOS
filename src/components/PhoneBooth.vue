@@ -26,7 +26,7 @@ const onHook = ref(false)
 let hookT: ReturnType<typeof setTimeout> | undefined
 // a called record's title, a word at a time
 const reading = ref('')
-// idle, the display is a clock: the real time in Tokyo, whatever the look; a pinned look says its replay on the top
+// idle, the display is a clock: the real time in Beijing, whatever the look; a pinned look says its replay on the top
 // line, as the desk's sky bar does. `now` paces the ringing's two lines (useNow's own clock is a frame loop, and it
 // takes no `interval`)
 const now = useNow({
@@ -47,7 +47,7 @@ const lcd = computed(() => {
   if (!d) {
     return ringing.value
       ? 'RINGING'
-      : `${clock.value} JST`
+      : `${clock.value} CST`
   }
   if (mine(d))
     return 'THAT\'S YOU'
@@ -315,7 +315,7 @@ const cord = computed(() => {
 
       <div class="face">
         <div class="lab">
-          <span class="name">PSEUDOYU</span>
+          <span class="name">NEIL</span>
           <span class="led" :class="{ on: up, blink: ring }" />
         </div>
         <div class="bezel">

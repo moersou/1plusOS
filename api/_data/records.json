@@ -1,17 +1,16 @@
 {
  "about": [
-  "Handle pseudoyu. The blog is mostly in Chinese.",
-  "The name: a \"pseudo\" prefix picked when registering at HKU; a pseudo Yu.",
-  "Studied at HKU (Hong Kong).",
-  "Cities, in order: Suqian, Hangzhou, Hong Kong, Beijing, Tokyo. Now Asakusa, Tokyo.",
-  "The site began on WordPress, moved to a WeChat account, then Hugo, now Vue and Vite on Vercel.",
-  "Elsewhere: github.com/pseudoyu, the Telegram channel @pseudoyulife (the Daily feed at /daily).",
-  "Sections: /posts /notes /talks /daily /projects /media /photos /friends /chat /house; the admin's file at /#whoami."
+  "Handle Neil. The site is 1plus.me.",
+  "Location: Chongqing. Timezone: Asia/Shanghai (Beijing time).",
+  "The blog is mostly in Chinese.",
+  "The site runs on Vue and Vite on Vercel.",
+  "Elsewhere: github.com/moersou, helloneilzee@gmail.com.",
+  "Sections: /posts /notes /talks /daily /media /photos /friends /chat /house."
  ],
  "records": [
   {
    "no": 209,
-   "date": "2026-06-07",
+   "date": "2026-06-06",
    "path": "/posts/yearly_review_29",
    "title": "29 岁的自白：不必「三十而立」",
    "topics": [
@@ -39,7 +38,7 @@
   },
   {
    "no": 206,
-   "date": "2026-04-20",
+   "date": "2026-04-19",
    "path": "/posts/weekly_review_107",
    "title": "周报 #107 - 基于 Multica 与 Impeccable 的开发/设计工作流",
    "topics": [
@@ -48,7 +47,7 @@
   },
   {
    "no": 205,
-   "date": "2026-03-30",
+   "date": "2026-03-29",
    "path": "/posts/weekly_review_106",
    "title": "周报 #106 - OpenClaw 实践、搬家与生活的能量",
    "topics": [
@@ -298,7 +297,7 @@
   },
   {
    "no": 178,
-   "date": "2025-01-01",
+   "date": "2024-12-31",
    "path": "/zh/2024/12/31/yearly_review_2024",
    "title": "2024 年末回顾 - 不完美的日子",
    "topics": [
@@ -316,7 +315,7 @@
   },
   {
    "no": 176,
-   "date": "2024-12-11",
+   "date": "2024-12-10",
    "path": "/zh/2024/12/10/weekly_review_80",
    "title": "周报 #80 - 关于求婚、爱情与婚姻",
    "topics": [
@@ -384,7 +383,7 @@
   },
   {
    "no": 168,
-   "date": "2024-10-24",
+   "date": "2024-10-23",
    "path": "/zh/2024/10/23/weekly_review_202401023",
    "title": "周报 #75 - 回答 Dayu 关于独立博客的 9 个问题",
    "topics": [
@@ -430,7 +429,7 @@
   },
   {
    "no": 163,
-   "date": "2024-09-02",
+   "date": "2024-09-01",
    "path": "/zh/2024/09/01/weekly_review_20240901",
    "title": "周报 #70 - 消失的附近，Burnout 与 Boreout",
    "topics": [
@@ -790,7 +789,7 @@
   },
   {
    "no": 123,
-   "date": "2023-05-21",
+   "date": "2023-05-20",
    "path": "/zh/2023/05/20/weekly_review_20230520",
    "title": "周报 #39 - 初患新冠、过去的心绪与失而复得的分享欲",
    "topics": [
@@ -1081,7 +1080,7 @@
   },
   {
    "no": 91,
-   "date": "2022-09-27",
+   "date": "2022-09-26",
    "path": "/zh/2022/09/26/weekly_review_20220926",
    "title": "周报 #13 - 忙里偷闲的乐趣",
    "topics": [
@@ -1127,7 +1126,7 @@
   },
   {
    "no": 86,
-   "date": "2022-09-06",
+   "date": "2022-09-05",
    "path": "/zh/2022/09/05/database_postgres_basic",
    "title": "PostgreSQL 基础与实践",
    "topics": [
@@ -1136,7 +1135,7 @@
   },
   {
    "no": 85,
-   "date": "2022-09-05",
+   "date": "2022-09-04",
    "path": "/zh/2022/09/04/weekly_review_20220904",
    "title": "周报 #10 - 重返过去、遗憾与当下",
    "topics": [
@@ -1188,7 +1187,7 @@
   },
   {
    "no": 79,
-   "date": "2022-08-01",
+   "date": "2022-07-31",
    "path": "/zh/2022/07/31/weekly_review_20220731",
    "title": "周报 #05 - 工作、时间的掌控感与新朋友",
    "topics": [
@@ -1197,7 +1196,7 @@
   },
   {
    "no": 78,
-   "date": "2022-07-25",
+   "date": "2022-07-24",
    "path": "/zh/2022/07/24/weekly_review_20220724",
    "title": "周报 #04 - 休假、亲情与城市的归属感",
    "topics": [
@@ -1860,7 +1859,7 @@
   },
   {
    "no": 4,
-   "date": "2020-09-09",
+   "date": "2020-09-08",
    "path": "/zh/2020/09/08/ecom6013_discussion_topic1",
    "title": "Puma Goes Omni Case Study",
    "topics": [
@@ -1887,7 +1886,7 @@
   },
   {
    "no": 1,
-   "date": "2020-04-06",
+   "date": "2020-04-05",
    "path": "/zh/2020/04/05/mini_program_dev",
    "title": "微信小程序云开发项目: 吃什么吖",
    "topics": []

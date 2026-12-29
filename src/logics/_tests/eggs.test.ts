@@ -90,11 +90,11 @@ describe('the hidden interactions', () => {
     assert.equal(asakusaDay('2026-12-06'), undefined)
   })
 
-  it('says how far a clock is from Tokyo\'s, and names a device without its version', () => {
-    assert.equal(zoneLine(-540), 'ON THE ADMIN\'S TIME')
-    assert.equal(zoneLine(-480), 'YOU ARE 1 HOUR BEHIND THE ADMIN')
-    assert.equal(zoneLine(300), 'YOU ARE 14 HOURS BEHIND THE ADMIN')
-    assert.equal(zoneLine(-570), 'YOU ARE 0.5 HOURS AHEAD OF THE ADMIN')
+  it('says how far a clock is from Beijing\'s, and names a device without its version', () => {
+    assert.equal(zoneLine(-480), 'ON THE ADMIN\'S TIME')
+    assert.equal(zoneLine(-540), 'YOU ARE 1 HOUR AHEAD OF THE ADMIN')
+    assert.equal(zoneLine(300), 'YOU ARE 13 HOURS BEHIND THE ADMIN')
+    assert.equal(zoneLine(-570), 'YOU ARE 1.5 HOURS AHEAD OF THE ADMIN')
     const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
     assert.equal(deviceOf(mac), 'MACOS · CHROME')
     assert.equal(deviceOf(`${mac} Edg/131.0`), 'MACOS · EDGE')
@@ -104,8 +104,8 @@ describe('the hidden interactions', () => {
 
   it('knows the layout bands and what a thing on the page is', () => {
     assert.deepEqual([390, 720, 1099, 1100, 1440, 1920].map(band), [0, 1, 1, 2, 3, 3])
-    assert.equal(classify({ tag: 'A', href: 'https://x.y/' }, 'https://pseudoyu.com'), 'LINK · OUTSIDE CONTACT')
-    assert.equal(classify({ tag: 'a', href: '/posts' }, 'https://pseudoyu.com'), 'LINK · ASSOCIATE')
+    assert.equal(classify({ tag: 'A', href: 'https://x.y/' }, 'https://1plus.me'), 'LINK · OUTSIDE CONTACT')
+    assert.equal(classify({ tag: 'a', href: '/posts' }, 'https://1plus.me'), 'LINK · ASSOCIATE')
     assert.equal(classify({ tag: 'pre', lines: 1 }), 'CODE · 1 LINE · NON-THREAT')
     assert.equal(classify({ tag: 'p', words: 82 }), 'PARAGRAPH · 82 WORDS · NON-THREAT')
     assert.equal(classify({ tag: 'div' }), undefined)

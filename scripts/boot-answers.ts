@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs'
 const PICKS = [
   'what should I read?',
   'what is on the daily feed?',
-  'who is pseudoyu?',
+  'who is Neil?',
 ]
 const FILE = new URL('../api/_data/boot-answers.json', import.meta.url)
 
@@ -21,7 +21,7 @@ const out: Record<string, string> = {}
 for (const q of PICKS) {
   const r = await POST(new Request('http://localhost:1/api/ask', {
     method: 'POST',
-    headers: { 'origin': 'https://pseudoyu.com', 'content-type': 'application/json' },
+    headers: { 'origin': 'https://1plus.me', 'content-type': 'application/json' },
     body: JSON.stringify({ q }),
   }))
   if (!r.ok)

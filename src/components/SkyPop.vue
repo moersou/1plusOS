@@ -33,9 +33,9 @@ function onFocusOut(e: FocusEvent) {
 </script>
 
 <template>
-  <div ref="pop" class="win sky-pop" role="dialog" aria-label="The look: Asakusa's sky" @keydown="onKey" @focusout="onFocusOut">
+  <div ref="pop" class="win sky-pop" role="dialog" aria-label="The look: Chongqing's sky" @keydown="onKey" @focusout="onFocusOut">
     <div class="wbar">
-      <span>Sky</span><span class="meta">Asakusa · 35.71N 139.80E</span>
+      <span>Sky</span><span class="meta">Chongqing · 29.56N 106.55E</span>
     </div>
     <div class="body">
       <div class="seg" role="group" aria-label="Look">
@@ -45,7 +45,7 @@ function onFocusOut(e: FocusEvent) {
       </div>
       <SkyStrip />
       <div class="ft">
-        <span>{{ replay || `${clock} JST` }} · {{ PHASE }} · {{ sky.elevation.toFixed(1) }}°</span>
+        <span>{{ replay || `${clock} CST` }} · {{ PHASE }} · {{ sky.elevation.toFixed(1) }}°</span>
         <button v-if="skyMode !== 'live'" class="btn sm" @click="set('live')">
           Back to live
         </button>

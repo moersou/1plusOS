@@ -6,7 +6,7 @@ import { ref } from 'vue'
 import { jstDay } from './jst'
 
 interface Logged {
-  /** the Tokyo day it was found */
+  /** the Beijing day it was found */
   d: string
   /** found after a hint */
   a?: 1

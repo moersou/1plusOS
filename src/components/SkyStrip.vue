@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { pickAt, sky, skyHeld, stepAt, sunAt } from '~/logics/sky'
 
-// Today's sun over Asakusa across 24 hours, with the time shown on it: drag the sun (or press anywhere on the strip)
+// Today's sun over Chongqing across 24 hours, with the time shown on it: drag the sun (or press anywhere on the strip)
 // to pick a time, arrows for quarters of an hour. The top line's dial holds one, the desk's window bar a wide, low one
 const props = defineProps<{ compact?: boolean }>()
 
@@ -16,7 +16,7 @@ function xOf(hm: string) {
   const [h, m] = hm.split(':').map(Number)
   return (h * 60 + m) / 5
 }
-const day = computed(() => Math.floor((+sky.value.at + 324e5) / 864e5) * 864e5 - 324e5)
+const day = computed(() => Math.floor((+sky.value.at + 288e5) / 864e5) * 864e5 - 288e5)
 const curve = computed(() => {
   const pts: string[] = []
   for (let i = 0; i <= 96; i++)
@@ -80,8 +80,8 @@ function key(e: KeyboardEvent) {
 
 <template>
   <div
-    ref="strip" class="strip" :class="{ compact: props.compact, held }" tabindex="0" role="slider" aria-label="Time in Tokyo"
-    aria-valuemin="0" aria-valuemax="1439" :aria-valuenow="mx * 5" :aria-valuetext="`${sky.jst} JST, ${sky.phase}`"
+    ref="strip" class="strip" :class="{ compact: props.compact, held }" tabindex="0" role="slider" aria-label="Time in Beijing"
+    aria-valuemin="0" aria-valuemax="1439" :aria-valuenow="mx * 5" :aria-valuetext="`${sky.jst} CST, ${sky.phase}`"
     @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up" @lostpointercapture="up" @keydown="key"
   >
     <div class="plot">

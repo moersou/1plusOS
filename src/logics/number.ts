@@ -1,6 +1,6 @@
 // The visitor's Number, NNN-NN-NNNN as the show's: where and when this browser first came by, nothing else. NNN the
-// page (a record's own number, or its section's code below), NN the hour in Tokyo, NNNN the month and day there. It
-// stays in this browser. Read as a book code into the archive it is also a name, three of Yu's own words. Pure: the
+// page (a record's own number, or its section's code below), NN the hour in Beijing, NNNN the month and day there. It
+// stays in this browser. Read as a book code into the archive it is also a name, three of Neil's own words. Pure: the
 // tests, the build and the browser all count the same way
 import type { Triple } from './cipher'
 import { jst } from './jst'
@@ -15,7 +15,6 @@ export const PLACES: [string, number][] = [
   ['/notes', 902],
   ['/talks', 903],
   ['/daily', 904],
-  ['/projects', 905],
   ['/media', 906],
   ['/photos', 907],
   ['/friends', 908],
@@ -125,8 +124,8 @@ function plural(n: number, one: string, many = `${one}S`) {
     : many}`
 }
 /**
- * The first contact in full, `2026-12-06 15:00 JST`. The Number keeps the month, day and hour but not the year: it is the
- * latest year that puts them at or before now in Tokyo (a Number older than a year would read a year late)
+ * The first contact in full, `2026-12-06 15:00 CST`. The Number keeps the month, day and hour but not the year: it is the
+ * latest year that puts them at or before now in Beijing (a Number older than a year would read a year late)
  */
 export function seenAt(n: string, now: string | number | Date = new Date()) {
   const { hour, month, day } = partsOf(n)
@@ -138,7 +137,7 @@ export function seenAt(n: string, now: string | number | Date = new Date()) {
   let y = Number(t.slice(0, 4))
   for (let k = 0; k < 8 && !can(y); k++)
     y--
-  return `${stamp(y)}:00 JST`
+  return `${stamp(y)}:00 CST`
 }
 
 /** Its one line on the visitor, from what this browser holds: the first contact, the reading, the finds, the class */

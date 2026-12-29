@@ -5,7 +5,7 @@ import { channels } from '../logics/machine'
 
 const route = useRoute()
 
-const type = computed<MediaType>(() => route.query.type as MediaType || 'book')
+const type = computed<MediaType>(() => route.query.type as MediaType || 'movie')
 const rows = computed(() => media[type.value].filter(m => !m.state))
 // a column only shows when some row in this kind fills it
 const cols = computed(() => [

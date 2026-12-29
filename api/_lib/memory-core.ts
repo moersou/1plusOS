@@ -3,7 +3,7 @@
 // CRT (src/logics/locate.ts) locates with it in the browser
 
 // English words that rank nothing, and the Admin's own name: on this site every record is his
-const STOP = new Set('a an and are as at be by did do does for from how i in is it me my of on or so that the this to was what when where which who why with you pseudoyu yu'.split(' '))
+const STOP = new Set('a an and are as at be by did do does for from how i in is it me my of on or so that the this to was what when where which who why with you neil'.split(' '))
 
 /** Latin words lowercased, CJK as character bigrams (a lone character stands for itself) */
 export function tokens(s: string) {

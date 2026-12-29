@@ -74,7 +74,7 @@ const BURSTS = [
   },
 ]
 // ---- today's backup. Its memory was wiped every night, so the Machine printed itself out and had it typed back in;
-// here the printer runs off the day once, on the first visit of each Tokyo day, with only what is true of it: the
+// here the printer runs off the day once, on the first visit of each Beijing day, with only what is true of it: the
 // day's intercepts, the records filed today and kept in all, this visitor's reads today. Torn off by a hand, the
 // visitor's file keeps it (machine.backups); left, it goes with the page ----
 type Strip = ReturnType<typeof todayStrip>
@@ -145,7 +145,7 @@ useEventListener('keydown', (e) => {
     strip.value = null
 })
 
-// ---- the mini. The Machine ran as many processes across many machines; this one runs Yu's agents (counts and kinds
+// ---- the mini. The Machine ran as many processes across many machines; this one runs Neil's agents (counts and kinds
 // only, from the live feed). Its mark says how many run now; one released while the page is open, its box blinks
 // once and names it, the way the panel's RELEASED does ----
 const { ready: feedIn, n: running, tally, idle } = useAssets(undefined)
@@ -268,7 +268,7 @@ watch(() => props.reading?.kind, (k) => {
   <div v-if="strip && !fed && !reading && !phoneUp" class="bkp-at" :style="stripAt">
     <button class="bkp" :class="{ torn: tearing }" :aria-label="`Memory backup, ${strip.day}. Tear it off to keep it in your file`" @click="tear">
       <span class="s-h">Memory backup</span>
-      <span class="s-d">{{ strip.day }} · JST</span>
+      <span class="s-d">{{ strip.day }} · CST</span>
       <span>Intercepts <b>{{ pad2(strip.entries) }}</b></span>
       <span>Records filed <b>{{ pad2(strip.filed) }}</b></span>
       <span>Records kept <b>{{ strip.kept }}</b></span>
@@ -317,7 +317,7 @@ watch(() => props.reading?.kind, (k) => {
       <div class="wbar">
         <span>{{ readTitle }}</span>
         <span v-if="reading.kind === 'print'" class="meta">{{ reading.photo.name }}</span>
-        <span v-else-if="reading.kind === 'slip'" class="meta">Intercepts · JST</span>
+        <span v-else-if="reading.kind === 'slip'" class="meta">Intercepts · CST</span>
         <span v-else class="meta">{{ reading.record.date.slice(0, 10) }}</span>
         <button class="wx" aria-label="Close" @click="emit('shut')">
           ×
@@ -326,7 +326,7 @@ watch(() => props.reading?.kind, (k) => {
       <figure v-if="reading.kind === 'print'" class="rd">
         <img :src="reading.photo.url" :alt="reading.photo.text || `Photo ${reading.photo.name}`">
         <figcaption>
-          <span class="lbl">Shot by pseudoyu<span class="keys-hint"> · ← → the pile</span></span>
+          <span class="lbl">Shot by Neil<span class="keys-hint"> · ← → the pile</span></span>
           <p>{{ reading.photo.text || `One of ${reading.of} prints. The rest are on the photos page.` }}</p>
           <RouterLink class="btn sm" to="/photos">
             All {{ reading.of }} photos

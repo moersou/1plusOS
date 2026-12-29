@@ -48,7 +48,7 @@ const last = computed(() => comments.value.length
   ? jst(comments.value.at(-1)!.time).slice(11, 16)
   : '')
 const telegram = computed(() => `https://t.me/${CHANNEL}/${post}?comment=1`)
-// the timeline has no link in or out (Yu 2026-12-06), so there a reply's links read as words, as the post's do
+// the timeline has no link in or out (Neil 2026-12-06), so there a reply's links read as words, as the post's do
 function text(html: string) {
   return full
     ? html
@@ -88,7 +88,7 @@ const KIND_LABEL: Record<DailyComment['kind'], string> = {
     <template v-if="comments.length">
       <button v-if="!wide" type="button" class="raised toggle" :aria-expanded="open" @click="open = !open">
         <span>{{ open ? '▾' : '▸' }} {{ pad(total) }} INTERCEPTS</span>
-        <span class="muted">LAST {{ last }} JST</span>
+        <span class="muted">LAST {{ last }} CST</span>
       </button>
       <aside v-if="wide || open" class="sunken irail" :aria-label="`Replies on Telegram: ${total}`">
         <div v-if="wide" class="irail-hd">
@@ -109,7 +109,7 @@ const KIND_LABEL: Record<DailyComment['kind'], string> = {
             </span>
             <div class="tx">
               <div class="slug">
-                INTERCEPT {{ pad(place(c)) }}/{{ pad(total) }} · {{ when(c.time) }} JST<template v-if="c.kind !== 'text'">
+                INTERCEPT {{ pad(place(c)) }}/{{ pad(total) }} · {{ when(c.time) }} CST<template v-if="c.kind !== 'text'">
                   · {{ c.kind.toUpperCase() }}
                 </template>
               </div>

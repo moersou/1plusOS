@@ -276,13 +276,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/projects': RouteRecordInfo<
-      '/projects',
-      '/projects',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/talks': RouteRecordInfo<
       '/talks',
       '/talks',
@@ -1873,14 +1866,6 @@ declare module 'vue-router/auto-routes' {
     'pages/posts/yearly_review_29.md': {
       routes:
         | '/posts/yearly_review_29'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'pages/projects.md': {
-      routes:
-        | '/projects'
       views:
         | never
       pathParamNames:

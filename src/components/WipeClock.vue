@@ -2,7 +2,7 @@
 import { hms, untilWipe } from '~/logics/backup'
 import { notice } from '~/logics/machine'
 
-// The time left until tonight's compression at 00:00 in Tokyo, for the footer: minutes, then seconds in the last one,
+// The time left until tonight's compression at 00:00 in Beijing, for the footer: minutes, then seconds in the last one,
 // when the terminal warns too (EggsLayer). It ticks on the whole second, so it turns over with the status line's
 // clock. At the stroke it says NOW until the wipe is over: MachineLayer says COMPRESSED once the rebuild's 1.618 s
 // blank has passed (12 s at most, should nothing say so)

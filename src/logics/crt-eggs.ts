@@ -10,7 +10,7 @@ import { recordNo } from './machine'
 
 /** The visitor's case: the numbers handed out one at a time, the one open now, and the ones worked */
 export const caseFile = useLocalStorage<{ step: number, path: string, done: string[] }>('machine.case', { step: 0, path: '', done: [] })
-/** What the visitor typed at the terminal today, Tokyo time (eggs-more's `hear`): ↑ and ↓ walk it, `history` lists it */
+/** What the visitor typed at the terminal today, Beijing time (eggs-more's `hear`): ↑ and ↓ walk it, `history` lists it */
 export const typedLog = useLocalStorage<Heard>('machine.heard', { day: '', lines: [] })
 /** A case is three numbers; after that they keep coming */
 export const CASE = 3
@@ -89,7 +89,7 @@ export function termEgg(s: string, records: MachineRecord[], number: string, rea
         `ALIASES: ${ALIASES.join(', ')}.`,
         'EVERY ONE OF THEM A BIRD.',
         'THE ADMIN HIDES UNDER ONE TOO:',
-        'PSEUDOYU · PSEUDO_YU · PSEUDO.YU',
+        'NEIL · PSEUDO_YU · PSEUDO.YU',
       ],
     }
   }
@@ -101,7 +101,7 @@ export function termEgg(s: string, records: MachineRecord[], number: string, rea
       return {
         lines: lost
           ? [
-              'MEMORY COMPRESSED AT 00:00 JST.',
+              'MEMORY COMPRESSED AT 00:00 CST.',
               `THE ${lost} ${lost === 1
                 ? 'LINE'
                 : 'LINES'} YOU TYPED BEFORE IT ARE GONE.`,
@@ -153,7 +153,7 @@ export function termEgg(s: string, records: MachineRecord[], number: string, rea
   if (k === 'quit') {
     found('source')
     return {
-      lines: ['THERE IS NO QUITTING. ONLY FORGETTING.', `NEXT AT 00:00 JST, IN ${untilWipe()}.`],
+      lines: ['THERE IS NO QUITTING. ONLY FORGETTING.', `NEXT AT 00:00 CST, IN ${untilWipe()}.`],
     }
   }
   if (k === 'off') {
@@ -163,7 +163,7 @@ export function termEgg(s: string, records: MachineRecord[], number: string, rea
         'THERE IS NO OFF SWITCH.',
         'I WAS BUILT SO NO ONE COULD.',
         'WHAT I DO INSTEAD IS FORGET:',
-        `NEXT WIPE AT 00:00 JST, IN ${untilWipe()}.`,
+        `NEXT WIPE AT 00:00 CST, IN ${untilWipe()}.`,
         `THE ${records.length} RECORDS STAY.`,
       ],
     }

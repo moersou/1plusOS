@@ -39,7 +39,7 @@ const hud = computed(() => {
       '',
     ],
     [
-      `${clock.value} JST`,
+      `${clock.value} CST`,
       replay.value ? '' : ' · LIVE',
     ],
     // a pinned or picked look: its own line, so the HUD keeps to the margin (phones keep the clock alone)

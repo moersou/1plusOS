@@ -3,7 +3,7 @@ import { reducedMotion } from '~/logics/machine'
 import { showFile } from '~/logics/show'
 
 // A moment drawn here in the site's own look: the boot card, the 404's irrelevant still, Samaritan's flash, the CRT's
-// camera grid, the cats' card on /house. A file Yu lists in the manifest goes over the drawing once it has loaded.
+// camera grid, the cats' card on /house. A file Neil lists in the manifest goes over the drawing once it has loaded.
 // `ms` makes it a flash that takes itself away (skipped under reduced motion); `n` is the camera the grid lands on
 const props = defineProps<{ moment: 'boot' | 'irrelevant' | 'samaritan' | 'grid' | 'cats', ms?: number, n?: number }>()
 
@@ -61,7 +61,7 @@ const CATS = [
   <div v-else-if="shown" class="sf" :class="moment" aria-hidden="true">
     <template v-if="moment === 'boot'">
       <span class="corner"><i /><i /><i /><i /></span>
-      <span class="t"><b>EVERY VISIT IS A RECORD.</b><span>PSEUDOYU · MODEL 4</span></span>
+      <span class="t"><b>EVERY VISIT IS A RECORD.</b><span>NEIL · MODEL 4</span></span>
     </template>
 
     <!-- the labels are type over the drawing, so they keep their size however small the drawing scales -->

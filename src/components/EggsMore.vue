@@ -63,7 +63,7 @@ const stopLife = useEventListener(window, ['pointerdown', 'keydown', 'scroll'], 
   if (!sameHour(number.value))
     return
   found('pattern-of-life')
-  say(`PATTERN OF LIFE · ${number.value.slice(4, 6)}:00 JST · AGAIN`, 6000)
+  say(`PATTERN OF LIFE · ${number.value.slice(4, 6)}:00 CST · AGAIN`, 6000)
 }, { passive: true, capture: true })
 
 // ---- the Machine's calendar: a date in the page, rested on (or pressed on glass), is a day since R-001 ----

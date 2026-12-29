@@ -1,4 +1,4 @@
-// The floor plan of heyanpo (https://heyanpo.com), Yu's 2LDK, drawn as lines. From heyanpo's src/data/plan.json, in cm.
+// The floor plan of heyanpo (https://heyanpo.com), Neil's 2LDK, drawn as lines. From heyanpo's src/data/plan.json, in cm.
 export interface PlanRoom { id: string, name: string, d: string, label: [number, number], kind: 'room' | 'wet' | 'store' | 'hall' | 'out' }
 
 export const plan: { w: number, h: number, rooms: PlanRoom[], walls: string, wins: string, doors: string } = {

@@ -3,7 +3,7 @@ import type { R42Config, R42User } from './remark42'
 import { computed, ref, shallowRef } from 'vue'
 import { createClient } from './remark42'
 
-/** Yu's three accounts (GitHub, X, Telegram): the yellow box, the ADMIN tag, and the only ones shown admin actions */
+/** Neil's three accounts (GitHub, X, Telegram): the yellow box, the ADMIN tag, and the only ones shown admin actions */
 export const ADMIN_IDS = new Set([
   'github_1cb89d80a6a3c9ad0a8dd4c94655368ed891dc33',
   'twitter_0706f0c921ef6cad12e66652a0930d7ef3264403',

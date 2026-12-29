@@ -13,7 +13,7 @@ interface Dated {
   no: number
 }
 
-/** A record written on this Tokyo date in an earlier year, the latest such year; none most days */
+/** A record written on this Beijing date in an earlier year, the latest such year; none most days */
 export function onThisDay<T extends Dated>(records: T[], today = jstDay()) {
   return records
     .filter(r => r.date.slice(5, 10) === today.slice(5, 10) && r.date.slice(0, 4) < today.slice(0, 4))
@@ -161,7 +161,7 @@ export function finishAt(p0: number, seen: number) {
 }
 
 /**
- * B4: Asakusa's big days by their public rule, for a Tokyo date (YYYY-MM-DD): New Year's Day; Sanja Matsuri, the
+ * B4: Asakusa's big days by their public rule, for a Beijing date (YYYY-MM-DD): New Year's Day; Sanja Matsuri, the
  * Friday to Sunday ending on May's third Sunday; the Sumida river fireworks, July's last Saturday
  */
 export function asakusaDay(day: string) {
@@ -179,9 +179,9 @@ export function asakusaDay(day: string) {
   return undefined
 }
 
-/** J2: how far the visitor's clock is from Tokyo's, from Date's offset (minutes behind UTC; Tokyo is -540) */
+/** J2: how far the visitor's clock is from Beijing's, from Date's offset (minutes behind UTC; Beijing is -480) */
 export function zoneLine(offset: number) {
-  const h = (-offset - 540) / 60
+  const h = (-offset - 480) / 60
   if (!h)
     return 'ON THE ADMIN\'S TIME'
   const n = Math.abs(h)

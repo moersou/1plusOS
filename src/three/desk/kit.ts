@@ -91,5 +91,5 @@ export function grain(c: CanvasRenderingContext2D, w: number, h: number, a: numb
 
 export const MONO = '"IBM Plex Mono", "SF Mono", ui-monospace, Menlo, monospace'
 export const SANS = '"IBM Plex Sans", system-ui, sans-serif'
-/** Yu's hand on a sticky note: a marker font the system has, else the mono slanted */
+/** Neil's hand on a sticky note: a marker font the system has, else the mono slanted */
 export const HAND = '"Bradley Hand", "Segoe Print", "Ink Free", "Chalkboard SE", "Comic Sans MS", cursive'

@@ -1,5 +1,5 @@
 // The admin's agents as the Machine's assets. Only counts by kind come in (/api/now), so the numbers are the Machine's
-// own: ASSET 01 is the first it saw today (Tokyo's day), a number is never given out twice in a day, and when a kind's
+// own: ASSET 01 is the first it saw today (Beijing's day), a number is never given out twice in a day, and when a kind's
 // count drops its newest asset is the one released. Pure, so the tests can run it; useAssets() is in assets-live.ts
 
 /** The kinds heyanpo counts, in the order the panel and channel 4 group them; any other kind follows, then `agent` */
@@ -12,7 +12,7 @@ export interface Asset {
   t: number
 }
 export interface Roster {
-  /** Tokyo's day the numbers belong to */
+  /** Beijing's day the numbers belong to */
   d: string
   next: number
   live: Asset[]
@@ -89,7 +89,7 @@ export function counts(agents: { n: number, kinds: Record<string, number> } | nu
 export function step(r: Roster | null, want: Record<string, number>, day: string, t: number) {
   let live = r?.live ?? []
   let next = r?.next ?? 1
-  // a new day in Tokyo: whoever is still at work is numbered again from 01, in the order they came
+  // a new day in Beijing: whoever is still at work is numbered again from 01, in the order they came
   if (r && r.d !== day) {
     live = [...live].sort((a, b) => a.no - b.no).map((a, i) => ({ ...a, no: i + 1 }))
     next = live.length + 1

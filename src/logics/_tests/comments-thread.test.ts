@@ -114,8 +114,8 @@ describe('row helpers', () => {
     assert.equal(provider('cusdis_x'), 'CUSDIS')
   })
 
-  it('writes times on Tokyo\'s clock to the minute', () => {
-    assert.equal(stamp('2025-03-18T06:33:32.95676737-05:00'), '2025-03-18 20:33 JST')
+  it('writes times on Beijing\'s clock to the minute', () => {
+    assert.equal(stamp('2025-03-18T06:33:32.95676737-05:00'), '2025-03-18 19:33 CST')
   })
 
   it('takes two letters for a name\'s box, or one character of a CJK name', () => {

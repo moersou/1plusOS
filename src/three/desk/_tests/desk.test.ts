@@ -129,8 +129,8 @@ describe('rewind', () => {
       last = k
     }
   })
-  it('runs back to 08:30 in Tokyo, never forward', () => {
-    const jst = (t: number) => new Date(t + 9 * 3600e3).toISOString().slice(11, 16)
+  it('runs back to 08:30 in Beijing, never forward', () => {
+    const jst = (t: number) => new Date(t + 8 * 3600e3).toISOString().slice(11, 16)
     for (const hm of [
       '10:00',
       '15:30',
@@ -138,7 +138,7 @@ describe('rewind', () => {
       '02:00',
       '09:00',
     ]) {
-      const t = +new Date(`2026-12-06T${hm}:00+09:00`)
+      const t = +new Date(`2026-12-06T${hm}:00+08:00`)
       assert.equal(jst(morningOf(t)), '08:30')
       assert.ok(morningOf(t) <= t - 3600e3)
       assert.ok(t - morningOf(t) < 864e5 + 3600e3)
@@ -174,9 +174,9 @@ describe('the sky in the room', () => {
   })
   it('morning is higher and paler, golden hour amber, then the moon, navy, the lamp switched on, and at night full', () => {
     const am = at('10:00')
-    const pm = at('15:30')
-    const gold = at('16:00')
-    const dusk = at('16:45')
+    const pm = at('17:00')
+    const gold = at('17:40')
+    const dusk = at('18:10')
     const night = at('23:00')
     assert.ok(am.dir[1] > pm.dir[1], 'higher')
     assert.ok(am.color[2] > pm.color[2] && pm.color[2] > gold.color[2], 'warmer as it sinks')
@@ -200,7 +200,7 @@ describe('the sky in the room', () => {
       // half an hour, a fifth of a radian at most every five minutes
       if (s.intensity + last.intensity > 0)
         assert.ok(Math.hypot(s.dir[0] - last.dir[0], s.dir[1] - last.dir[1], s.dir[2] - last.dir[2]) < 0.2)
-      assert.ok(Math.abs(s.intensity - last.intensity) < 1.2)
+      assert.ok(Math.abs(s.intensity - last.intensity) < 1.5)
       last = s
     }
   })

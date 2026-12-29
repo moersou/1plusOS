@@ -85,7 +85,7 @@ export const PICKS = [
   'what should I read?',
   'show me the house',
   'what is on the daily feed?',
-  'who is pseudoyu?',
+  'who is Neil?',
 ]
 
 /** What `ls -a` shows besides the sections, and what `cat` finds in each: hints, never the answers */
@@ -145,7 +145,7 @@ export function createTerminal(host: TermHost) {
   const { records, no, cls, read } = host
   const lines = ref<TermLine[]>([])
   const cmd = ref('')
-  // the arrows walk what was typed today, kept across visits until the Tokyo midnight (crt-eggs' `typedLog`)
+  // the arrows walk what was typed today, kept across visits until the Beijing midnight (crt-eggs' `typedLog`)
   const hist = () => heardToday(typedLog.value).map(([, q]) => q)
   let hi = -1
   const timers = new Map<ReturnType<typeof setTimeout>, () => void>()
@@ -466,8 +466,8 @@ export function createTerminal(host: TermHost) {
       host.channel(+l.slice(-1))
     }
     else if (l === 'date') {
-      // Tokyo time, whatever the visitor's clock says
-      say(`${jst(new Date().toISOString()).slice(0, 19).replace('T', ' ')} JST`)
+      // Beijing time, whatever the visitor's clock says
+      say(`${jst(new Date().toISOString()).slice(0, 19).replace('T', ' ')} CST`)
     }
     else if (l === 'clear') {
       enqueue((next) => {
@@ -761,7 +761,7 @@ export function createTerminal(host: TermHost) {
       `VISITOR ${no.value}.`,
       `CLASSIFICATION: ${cls.value}.`,
       '',
-      'I KEEP EVERY RECORD PSEUDOYU WRITES.',
+      'I KEEP EVERY RECORD NEIL WRITES.',
       `${stats.total} SINCE ${stats.first}.`,
       ...stats.sinceWeekly != null
         ? [`THE LAST WEEKLY REVIEW WAS ${stats.sinceWeekly} DAYS AGO.`]

@@ -135,7 +135,7 @@ function lock(w: number, h: number, color: string, len = 22, width = 3) {
 
 // ---- the frame every card shares: the top strip (brand, place) and the window with its title strip ----
 const BRAND = svg(26, 26, `<path d="${corners(1.5, 1.5, 23, 23, 7)}" stroke="${C.sel}" stroke-width="3" fill="none"/><rect x="9" y="9" width="8" height="8" fill="${C.sel}"/>`)
-function frame(title: string, body: El, right = 'ADMIN · ASAKUSA, TOKYO') {
+function frame(title: string, body: El, right = 'ADMIN · CHONGQING') {
   return h('div', {
     width: W,
     height: H,
@@ -150,7 +150,7 @@ function frame(title: string, body: El, right = 'ADMIN · ASAKUSA, TOKYO') {
   }, img(BRAND, 26, 26), h('div', {
     ...mono(22, C.sel, { fontWeight: 500, letterSpacing: 4 }),
     marginLeft: 14,
-  }, 'PSEUDOYU'), h('div', { flexGrow: 1 }), h('div', mono(18, C.muted), right)), h('div', {
+  }, 'NEIL'), h('div', { flexGrow: 1 }), h('div', mono(18, C.muted), right)), h('div', {
     position: 'absolute',
     left: 40,
     top: 92,
@@ -221,7 +221,7 @@ function mapImage() {
 // ---- the cards ----
 function home(card: Extract<OgCard, { kind: 'home' }>, map: string) {
   const { w, h: mh } = MAP
-  return frame('Home', h('div', { width: '100%', height: '100%' }, h('div', { flexDirection: 'column', width: 540, height: '100%' }, h('div', mono(20, C.muted), 'ADMIN · PSEUDOYU'), h('div', {
+  return frame('Home', h('div', { width: '100%', height: '100%' }, h('div', { flexDirection: 'column', width: 540, height: '100%' }, h('div', mono(20, C.muted), 'ADMIN · NEIL'), h('div', {
     fontFamily: SANS,
     fontWeight: 600,
     fontSize: 54,
@@ -229,7 +229,7 @@ function home(card: Extract<OgCard, { kind: 'home' }>, map: string) {
     color: C.text,
     marginTop: 18,
     flexWrap: 'wrap',
-  }, 'pseudoyu, in Asakusa, Tokyo, is talking to ', h('span', { color: C.muted, textDecoration: 'line-through', marginRight: 14 }, 'humans'), h('span', { color: C.text }, 'agents.')), h('div', {
+  }, 'Neil, in Chongqing, is talking to ', h('span', { color: C.muted, textDecoration: 'line-through', marginRight: 14 }, 'humans'), h('span', { color: C.text }, 'agents.')), h('div', {
     fontFamily: SANS,
     fontSize: 26,
     lineHeight: 1.35,
@@ -463,7 +463,7 @@ function lost() {
     marginTop: 8,
   }, h('div', {
     ...mono(120, C.text, { letterSpacing: 6 }),
-  }, '404'), lock(360, 250, C.text, 34, 3)))), 'ADMIN · ASAKUSA, TOKYO')
+  }, '404'), lock(360, 250, C.text, 34, 3)))), 'ADMIN · CHONGQING')
 }
 
 /** The card as a PNG */

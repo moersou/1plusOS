@@ -1,6 +1,6 @@
 // /house as one of the Machine's simulations: the plan is a board, the admin a unit that moves up to RANGE cells a
 // turn and uses a skill on a piece of furniture beside it. The rules only, pure, so the tests can play them;
-// HousePlan.vue draws and paces them. Nothing here reads the clock or where Yu is: every run starts at the entry
+// HousePlan.vue draws and paces them. Nothing here reads the clock or where Neil is: every run starts at the entry
 import type { Cell } from './house-walk'
 import { GRID, PIECES } from './house-grid'
 import { passable, route } from './house-walk'

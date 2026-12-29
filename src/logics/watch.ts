@@ -28,7 +28,7 @@ export function feedOf(path: string, records: { path: string, no: number }[], pa
       }
 }
 
-/** Tokyo's clock as a camera prints it, HH:MM:SS:FF at 30 frames a second */
+/** Beijing's clock as a camera prints it, HH:MM:SS:FF at 30 frames a second */
 export function timecode(at: number) {
   const t = jst(at)
   const ff = Math.floor((at % 1000) * 30 / 1000)

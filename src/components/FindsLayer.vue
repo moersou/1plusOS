@@ -14,12 +14,10 @@ const route = useRoute()
 const { level, read } = useVisitor()
 
 const ALL = PAGES.map(([, to]) => to)
-// a record in Chinese is the blog's too; home holds the admin's file (About)
+// a record in Chinese is the blog's too
 watch(() => route.path, p => visitSection(p.startsWith('/zh/')
   ? '/posts'
-  : p === '/'
-    ? '/#whoami'
-    : p, ALL), { immediate: true })
+  : p, ALL), { immediate: true })
 
 // a class is a find the moment it is earned; the cipher jumps straight to the top, so the reading ones go by the reading
 watch([level, read], ([l, r]) => {

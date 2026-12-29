@@ -18,7 +18,6 @@ describe('ogPages', () => {
       '/talks',
       '/daily',
       '/photos',
-      '/projects',
       '/media',
       '/friends',
       '/house',
@@ -56,14 +55,14 @@ describe('ogPages', () => {
 
 describe('ogMeta', () => {
   it('names the site, the page\'s address and its picture, absolute', () => {
-    const { meta, link } = ogMeta(at('/photos'), 'Photos - pseudoyu')
+    const { meta, link } = ogMeta(at('/photos'), 'Photos - Neil')
     const get = (k: string) => meta.find(m => m.property === k || m.name === k)?.content
-    assert.equal(get('og:site_name'), 'pseudoyu')
-    assert.equal(get('og:url'), 'https://www.pseudoyu.com/photos')
-    assert.match(get('og:image')!, /^https:\/\/www\.pseudoyu\.com\/og\/photos-[0-9a-f]{8}\.png$/)
+    assert.equal(get('og:site_name'), 'Neil')
+    assert.equal(get('og:url'), 'https://1plus.me/photos')
+    assert.match(get('og:image')!, /^https:\/\/1plus\.me\/og\/photos-[0-9a-f]{8}\.png$/)
     assert.equal(get('twitter:card'), 'summary_large_image')
     assert.deepEqual(link, [
-      { rel: 'canonical', href: 'https://www.pseudoyu.com/photos' },
+      { rel: 'canonical', href: 'https://1plus.me/photos' },
     ])
   })
   it('gives no address to the pages that stand for others: the lost page and a daily post\'s shell', () => {

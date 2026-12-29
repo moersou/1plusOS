@@ -1,7 +1,7 @@
 ---
-title: 和 pseudoyu 聊聊天！
+title: 和 1PLUS 聊聊天！
 display: 聊聊天！
-description: Line 4. Lift the handset to book a chat or a consult with pseudoyu.
+description: Line 4. Lift the handset to book a chat or a consult with Neil.
 cmd: 'pickup line-4'
 cmdNote: 'line 4'
 head: false
@@ -15,7 +15,7 @@ head: false
 <div class="lbl">Why the line is open</div>
 <div class="prose">
 
-2022 年，我开始在 [Twitter](https://x.com/pseudo_yu) 上更新动态、创建了一个记录自己信息流输入输出的 [Yu's Life](https://t.me/s/pseudoyulife) 频道并持续地写博客。从技术教程、效率工具、博客搭建到生活周报，不知不觉已经三年了；在这期间也非常幸运能够参与到 [RSSHub](https://github.com/DIYgod/RSSHub)、[Folo](https://github.com/RSSNext/Folo) 等开源社区中，做出一些微小的贡献。
+2022 年，我开始在 [Twitter](https://x.com/moersou) 上更新动态、创建了一个记录自己信息流输入输出的 [Yu's Life](https://t.me/s/pseudoyulife) 频道并持续地写博客。从技术教程、效率工具、博客搭建到生活周报，不知不觉已经三年了；在这期间也非常幸运能够参与到 [RSSHub](https://github.com/DIYgod/RSSHub)、[Folo](https://github.com/RSSNext/Folo) 等开源社区中，做出一些微小的贡献。
 
 我喜欢分享，也享受于能够做出对他人有益的内容或是工具，和大家一起学习和成长，期间被许多人看见，也直接或是间接地帮助到了一些素昧谋面的朋友。
 
@@ -64,7 +64,7 @@ head: false
 
 这是我的轻咨询尝试，也希望这是一个互相学习的过程，这个费用只是用于补偿一些时间成本。根据情况，未来的咨询可能会有所上调。
 
-> 注：如果你不方便使用以上平台，可以通过邮箱 <span font-mono>pseudoyu<span i-carbon-at/>connect.hku.hk</span> 与我联系。
+> 注：如果你不方便使用以上平台，可以通过邮箱 <span font-mono>helloneilzee<span i-carbon-at/>gmail.com</span> 与我联系。
 
 </div>
 </section>

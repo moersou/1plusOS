@@ -15,7 +15,6 @@ const PhoneBooth = later(() => import('./PhoneBooth.vue'), { box: 'box-booth', w
 const HouseBlueprint = later(() => import('./HouseBlueprint.vue'), { box: 'box-bp', when: 'plain' })
 const PhotoPrints = later(() => import('./PhotoPrints.vue'), { box: 'box-prints', when: 'plain' })
 const TapeShelf = later(() => import('./TapeShelf.vue'), { box: 'box-tapes', when: 'plain' })
-const YearRecord = later(() => import('./YearRecord.vue'), { box: 'year-box' })
 
 // The home page, laid out like the theme site's: a hero (the admin, one sentence, where he has lived) with the CRT,
 // then grooved sections. The first is a desk where the sections of the site are things to play with
@@ -23,7 +22,7 @@ const router = useRouter()
 const records = machineRecords(router.getRoutes())
 const blogs = records.filter(r => r.type.split('+').includes('blog'))
 
-// what pseudoyu is doing, each with one word the Machine corrects (struck through a beat after it shows, then the right
+// what Neil is doing, each with one word the Machine corrects (struck through a beat after it shows, then the right
 // word decodes in its place); a click shows the next one
 const FIXED: (readonly [string, string, string])[] = [
   ['talking to', 'humans', 'agents'],
@@ -124,13 +123,13 @@ const OBJECTS = 5
     <section class="hero">
       <div class="who">
         <div class="lbl">
-          Admin · pseudoyu
+          Admin · Neil
         </div>
         <!-- the place comes first and the rotating fact last, on a line of its own (CSS), so a longer or shorter fact
              moves nothing. Its words and the full stop are new with each fact (keyed), so nothing on the page counts as
              moved; the button stays, and keeps the focus -->
         <h1 class="nmv">
-          pseudoyu, in <span class="u" data-lock="source: /#whoami">Asakusa, Tokyo</span>, is
+          Neil, in <span class="u" data-lock="source: home">Chongqing</span>, is
           <button
             ref="fact" class="u" :data-lock="`activity ${at % facts.length + 1}/${facts.length} · click for another`" :aria-label="`${cur[0]} ${cur[2]}`"
             @click="nextFact" @pointerenter="held = true" @pointerleave="held = false" @focus="held = true" @blur="held = false"
@@ -150,7 +149,7 @@ const OBJECTS = 5
           </div>
           <dl>
             <dt>Class</dt><dd>ADMIN</dd>
-            <dt>Location</dt><dd>ASAKUSA, TOKYO</dd>
+            <dt>Location</dt><dd>CHONGQING</dd>
             <dt>Records</dt><dd>{{ stats.total }} · FIRST {{ stats.first }}</dd>
             <dt>Longest silence</dt><dd>{{ stats.gap }} DAYS · {{ stats.gapAt }}</dd>
             <template v-if="stats.sinceWeekly != null">
@@ -182,7 +181,7 @@ const OBJECTS = 5
             <RouterLink class="plate" to="/daily" data-lock="/daily">
               Daily <i>feed · tear</i>
             </RouterLink>
-            <span class="an mv-only">Intercepts · times in JST</span>
+            <span class="an mv-only">Intercepts · times in CST</span>
           </div>
           <div class="bay phone">
             <div class="obj">
@@ -246,19 +245,6 @@ const OBJECTS = 5
           </RouterLink>
         </div>
       </div>
-    </section>
-
-    <section id="whoami" class="sect whoami">
-      <div class="lbl">
-        Whoami
-      </div>
-      <WhoamiFile>
-        <slot />
-        <template #support>
-          <slot name="support" />
-        </template>
-      </WhoamiFile>
-      <YearRecord />
     </section>
   </div>
 </template>
@@ -490,39 +476,6 @@ const OBJECTS = 5
 .box-tapes {
   width: 210px;
   height: 321px;
-}
-/* the pattern of life under the file, its box its height at each width (YearRecord.vue) */
-.year-box,
-.whoami > .yr {
-  margin-top: 24px;
-}
-.year-box {
-  height: 640px;
-}
-@media (width < 1100px) {
-  .year-box {
-    height: 686px;
-  }
-}
-@media (width <= 720px) {
-  .year-box {
-    height: 832px;
-  }
-}
-@media (pointer: coarse) {
-  .year-box {
-    height: 688px;
-  }
-}
-@media (pointer: coarse) and (720px < width < 1100px) {
-  .year-box {
-    height: 734px;
-  }
-}
-@media (pointer: coarse) and (width <= 720px) {
-  .year-box {
-    height: 832px;
-  }
 }
 @media (max-width: 1100px) {
   .watch-box {

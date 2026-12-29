@@ -79,7 +79,7 @@ function tag(f: Located['photos'][number]) {
     ? [
         `CAM ${String(f.no).padStart(4, '0')} · ${recordNo(f.no)}`,
         f.date
-          ? `${f.date} JST`
+          ? `${f.date} CST`
           : '',
       ]
     : ['CAM 0000 · PHOTOS', '']

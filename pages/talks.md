@@ -1,6 +1,6 @@
 ---
-title: Talks - pseudoyu
-description: Talks pseudoyu has given and podcast episodes pseudoyu was on.
+title: Talks - 1PLUS
+description: Talks Neil has given and podcast episodes Neil was on.
 display: ''
 head: false
 ---
