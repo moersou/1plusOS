@@ -914,7 +914,7 @@ function swipeUp(e: PointerEvent) {
             </template>
             <template v-else-if="ch === 2">
               <div class="d chead">
-                CH 2 · INTERCEPTS · @pseudoyulife
+                CH 2 · INTERCEPTS · @neilzeelife
               </div>
               <div class="scroll from-top">
                 <RouterLink v-for="r in dailyRows.slice(0, dailyShown)" :key="r.id" :to="dailyAt(r.id)" class="ln icp">

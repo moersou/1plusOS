@@ -15,7 +15,7 @@ const { posts } = parseChannel(fixture('channel.html'))
 const byId = (id: number) => posts.find(post => post.id === id) as DailyPost
 
 function message(id: number, inner: string) {
-  return `<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="pseudoyulife/${id}">${inner}<a class="tgme_widget_message_date"><time datetime="2026-01-01T00:00:00+00:00"></time></a></div></div>`
+  return `<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="neilzeelife/${id}">${inner}<a class="tgme_widget_message_date"><time datetime="2026-01-01T00:00:00+00:00"></time></a></div></div>`
 }
 
 /** A channel page the way Telegram serves it: paging links in the head, posts in the history section */
@@ -25,18 +25,18 @@ function channelPage(messages: string, head = '') {
 
 describe('channelUrl', () => {
   it('points at the public channel page', () => {
-    assert.equal(channelUrl(), 'https://t.me/s/pseudoyulife')
+    assert.equal(channelUrl(), 'https://t.me/s/neilzeelife')
   })
 
   it('turns a tag into a hashtag search and keeps the cursor', () => {
-    assert.equal(channelUrl({ tag: 'music', before: 4592 }), 'https://t.me/s/pseudoyulife?q=%23music&before=4592')
-    assert.equal(channelUrl({ after: 4500 }), 'https://t.me/s/pseudoyulife?after=4500')
+    assert.equal(channelUrl({ tag: 'music', before: 4592 }), 'https://t.me/s/neilzeelife?q=%23music&before=4592')
+    assert.equal(channelUrl({ after: 4500 }), 'https://t.me/s/neilzeelife?after=4500')
   })
 })
 
 describe('postUrl', () => {
   it('points at the embed page of one post', () => {
-    assert.equal(postUrl(4617), 'https://t.me/pseudoyulife/4617?embed=1&mode=tme')
+    assert.equal(postUrl(4617), 'https://t.me/neilzeelife/4617?embed=1&mode=tme')
   })
 })
 
@@ -122,13 +122,13 @@ describe('parseChannel', () => {
   })
 
   it('takes the older and newer cursors from Telegram\'s own paging links', () => {
-    const page = parseChannel(channelPage('', '<link rel="prev" href="/s/pseudoyulife?q=%23music&before=3773"><link rel="next" href="/s/pseudoyulife?after=4591">'))
+    const page = parseChannel(channelPage('', '<link rel="prev" href="/s/neilzeelife?q=%23music&before=3773"><link rel="next" href="/s/neilzeelife?after=4591">'))
     assert.equal(page.before, 3773)
     assert.equal(page.after, 4591)
   })
 
   it('has no cursor where Telegram has no page, including an empty before=', () => {
-    const page = parseChannel(channelPage('', '<link rel="prev" href="/s/pseudoyulife?before=">'))
+    const page = parseChannel(channelPage('', '<link rel="prev" href="/s/neilzeelife?before=">'))
     assert.equal(page.before, undefined)
     assert.equal(page.after, undefined)
   })
@@ -168,7 +168,7 @@ describe('parsePost', () => {
 describe('mediaUrl', () => {
   it('names a file of a channel post, never a raw Telegram URL', () => {
     assert.equal(mediaUrl(4572, 'photo-1'), '/api/daily/media?post=4572&file=photo-1')
-    assert.equal(mediaUrl(4617, 'poster-0', 'https://www.pseudoyu.com'), 'https://www.pseudoyu.com/api/daily/media?post=4617&file=poster-0')
+    assert.equal(mediaUrl(4617, 'poster-0', 'https://1plus.me'), 'https://1plus.me/api/daily/media?post=4617&file=poster-0')
   })
 })
 

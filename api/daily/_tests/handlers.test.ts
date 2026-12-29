@@ -31,9 +31,9 @@ afterEach(() => mock.restoreAll())
 describe('gET /api/daily', () => {
   it('returns the posts of the requested page and caches them for five minutes', async () => {
     const calls = stubFetch(() => new Response(fixture('channel.html')))
-    const response = await getDaily(new Request('https://www.pseudoyu.com/api/daily?tag=music&before=4592'))
+    const response = await getDaily(new Request('https://1plus.me/api/daily?tag=music&before=4592'))
 
-    assert.equal(calls[0].url, 'https://t.me/s/pseudoyulife?q=%23music&before=4592')
+    assert.equal(calls[0].url, 'https://t.me/s/neilzeelife?q=%23music&before=4592')
     assert.equal(response.status, 200)
     assert.match(response.headers.get('cache-control')!, /s-maxage=300/)
     const { posts } = await response.json() as { posts: { id: number }[] }
@@ -42,16 +42,16 @@ describe('gET /api/daily', () => {
 
   it('returns one post by id', async () => {
     const calls = stubFetch(() => new Response(fixture('embed-4617.html')))
-    const response = await getDaily(new Request('https://www.pseudoyu.com/api/daily?id=4617'))
+    const response = await getDaily(new Request('https://1plus.me/api/daily?id=4617'))
 
-    assert.equal(calls[0].url, 'https://t.me/pseudoyulife/4617?embed=1&mode=tme')
+    assert.equal(calls[0].url, 'https://t.me/neilzeelife/4617?embed=1&mode=tme')
     assert.equal(response.status, 200)
     assert.equal((await response.json() as { id: number }).id, 4617)
   })
 
   it('answers 404 for a post Telegram does not have', async () => {
     stubFetch(() => new Response(fixture('embed-missing.html')))
-    const response = await getDaily(new Request('https://www.pseudoyu.com/api/daily?id=99999'))
+    const response = await getDaily(new Request('https://1plus.me/api/daily?id=99999'))
     assert.equal(response.status, 404)
   })
 
@@ -67,7 +67,7 @@ describe('gET /api/daily', () => {
       'x=1',
       'tag=music&utm_source=a',
     ]) {
-      const response = await getDaily(new Request(`https://www.pseudoyu.com/api/daily?${query}`))
+      const response = await getDaily(new Request(`https://1plus.me/api/daily?${query}`))
       assert.equal(response.status, 400, query)
     }
     assert.equal(calls.length, 0)
@@ -76,7 +76,7 @@ describe('gET /api/daily', () => {
   it('answers 502 without caching when Telegram fails', async () => {
     stubFetch(() => new Response('', { status: 500 }))
     mock.method(console, 'error', () => {})
-    const response = await getDaily(new Request('https://www.pseudoyu.com/api/daily'))
+    const response = await getDaily(new Request('https://1plus.me/api/daily'))
     assert.equal(response.status, 502)
     assert.equal(response.headers.get('cache-control'), null)
   })
@@ -85,7 +85,7 @@ describe('gET /api/daily', () => {
     stubFetch(() => new Response('<html><body><div class="new_layout"></div></body></html>'))
     mock.method(console, 'error', () => {})
     for (const query of ['', '?id=4617']) {
-      const response = await getDaily(new Request(`https://www.pseudoyu.com/api/daily${query}`))
+      const response = await getDaily(new Request(`https://1plus.me/api/daily${query}`))
       assert.equal(response.status, 502, query)
       assert.equal(response.headers.get('cache-control'), null)
     }
@@ -93,7 +93,7 @@ describe('gET /api/daily', () => {
 })
 
 describe('gET /api/daily/comments', () => {
-  const commentsRequest = (query: string) => new Request(`https://www.pseudoyu.com/api/daily/comments?${query}`)
+  const commentsRequest = (query: string) => new Request(`https://1plus.me/api/daily/comments?${query}`)
   const withKey = (t: TestContext, key: string | undefined) => {
     const before = process.env.DAILY_ALIAS_KEY
     const set = (value: string | undefined) => {
@@ -111,7 +111,7 @@ describe('gET /api/daily/comments', () => {
     const calls = stubFetch(() => new Response(fixture('discussion-4680.html')))
     const response = await getComments(commentsRequest('post=4680'))
 
-    assert.equal(calls[0].url, 'https://t.me/pseudoyulife/4680?embed=1&discussion=1&comments_limit=50')
+    assert.equal(calls[0].url, 'https://t.me/neilzeelife/4680?embed=1&discussion=1&comments_limit=50')
     assert.equal(response.status, 200)
     assert.match(response.headers.get('cache-control')!, /s-maxage=300/)
     const { comments, total } = await response.json() as { comments: { designation: string }[], total: number }
@@ -173,7 +173,7 @@ describe('gET /daily/feed.xml', () => {
     const response = await getFeed()
     const xml = await response.text()
 
-    assert.equal(calls[0].url, 'https://t.me/s/pseudoyulife')
+    assert.equal(calls[0].url, 'https://t.me/s/neilzeelife')
     assert.match(response.headers.get('content-type')!, /^application\/rss\+xml/)
     assert.equal(xml.match(/<item>/g)?.length, 6)
     assert.ok(xml.includes('<link>https://1plus.me/daily?at=4633</link>'))
@@ -189,7 +189,7 @@ describe('gET /daily/feed.xml', () => {
 
 describe('gET /api/daily/media', () => {
   const mediaRequest = (query: string, headers?: HeadersInit) =>
-    new Request(`https://www.pseudoyu.com/api/daily/media?${query}`, { headers })
+    new Request(`https://1plus.me/api/daily/media?${query}`, { headers })
   // Telegram's embed page of post 4617 (a video) for t.me, the given answer for its CDN
   const telegram = (media: () => Response) => (url: string) =>
     url.startsWith('https://t.me/')
@@ -203,7 +203,7 @@ describe('gET /api/daily/media', () => {
     })))
     const response = await getMedia(mediaRequest('post=4617&file=video-0', { range: 'bytes=0-3', cookie: 'secret=1' }))
 
-    assert.equal(calls[0].url, 'https://t.me/pseudoyulife/4617?embed=1&mode=tme')
+    assert.equal(calls[0].url, 'https://t.me/neilzeelife/4617?embed=1&mode=tme')
     assert.match(calls[1].url, /^https:\/\/cdn\d\.telesco\.pe\/file\/.+\?token=/)
     assert.equal(calls[1].headers.get('range'), 'bytes=0-3')
     assert.equal(calls[1].headers.get('cookie'), null)
@@ -269,7 +269,7 @@ describe('gET /api/daily/media', () => {
 
 describe('gET /api/daily/reply-media', () => {
   const STICKER = 'at=2026-08-07T14%3A23%3A05%2B00%3A00&file=sticker'
-  const replyRequest = (query: string) => new Request(`https://www.pseudoyu.com/api/daily/reply-media?${query}`)
+  const replyRequest = (query: string) => new Request(`https://1plus.me/api/daily/reply-media?${query}`)
   const WEBP = new Uint8Array([
     ...new TextEncoder().encode('RIFF'),
     4,
@@ -290,7 +290,7 @@ describe('gET /api/daily/reply-media', () => {
     })))
     const response = await getReplyMedia(replyRequest(`post=4574&${STICKER}`))
 
-    assert.equal(calls[0].url, 'https://t.me/pseudoyulife/4574?embed=1&discussion=1&comments_limit=50')
+    assert.equal(calls[0].url, 'https://t.me/neilzeelife/4574?embed=1&discussion=1&comments_limit=50')
     assert.match(calls[1].url, /^https:\/\/cdn5\.telesco\.pe\/file\/eb184326bda288ee49f3732a\.webp\?token=/)
     assert.equal(calls[1].redirect, 'manual')
     assert.equal(response.status, 200)

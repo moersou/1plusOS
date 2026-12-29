@@ -2,11 +2,11 @@
 // and imported by the edge media proxy: keep it free of imports, Node APIs and cheerio.
 
 // The public Telegram channel behind /daily, and the timezone its posts are shown in
-export const CHANNEL = 'pseudoyulife'
+export const CHANNEL = 'neilzeelife'
 export const TIMEZONE = 'Asia/Shanghai'
 export const SITE = 'https://1plus.me'
-// Yu's own Telegram account: its replies in the channel's discussion show as ADMIN
-export const ADMIN_USERNAME = 'pseudoyu'
+// Neil's own Telegram account: its replies in the channel's discussion show as ADMIN
+export const ADMIN_USERNAME = 'neilzee'
 
 export interface DailyImage {
   url: string

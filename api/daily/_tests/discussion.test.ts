@@ -208,7 +208,7 @@ describe('parseDiscussion', () => {
       '<a href="https://someone_here.t.me/">d</a>',
       '<a href="https://t.me/+819012345678">e</a>',
       '<a href="https://t.me/joinchat/AbCdEf">f</a>',
-      '<a href="https://t.me/pseudoyulife/3999">g</a>',
+      '<a href="https://t.me/neilzeelife/3999">g</a>',
       '@abcd',
     ].join(' ')
     const page = fixture('discussion-crafted.html').replace(/(data-post-id="20002">[\s\S]*?js-message_text" dir="auto">)[\s\S]*?(<\/div>)/, `$1${text}$2`)
@@ -219,7 +219,7 @@ describe('parseDiscussion', () => {
     assert.equal(html.split('[REDACTED]').length - 1, 2, html)
     assert.ok(html.includes(`@${designationOf({ username: 'abcd' }, KEY)}`), html)
     // a post of this channel is the channel's own, public: it stays a link
-    assert.ok(html.includes('href="https://t.me/pseudoyulife/3999"'), html)
+    assert.ok(html.includes('href="https://t.me/neilzeelife/3999"'), html)
   })
 
   it('leaves service messages out and keeps only the fields the page may have', () => {

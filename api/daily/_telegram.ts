@@ -103,7 +103,7 @@ export function parsePost(html: string): DailyPost | null {
   return parseMessage($, message)
 }
 
-/** "/s/pseudoyulife?before=4592" → 4592; an empty "?before=" means there is no such page */
+/** "/s/neilzeelife?before=4592" → 4592; an empty "?before=" means there is no such page */
 function cursorOf(href = '', name: string): number | undefined {
   return Number(new URLSearchParams(href.split('?')[1]).get(name)) || undefined
 }

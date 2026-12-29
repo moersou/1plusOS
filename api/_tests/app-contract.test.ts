@@ -118,7 +118,7 @@ describe('/api/daily, as the app reads it', () => {
   // the fixture is the history section alone, without Telegram's link to older posts; the app pages on `before`
   // while it is there
   const html = readFileSync(new URL('../daily/_tests/fixtures/channel.html', import.meta.url), 'utf-8')
-  const page = parseChannel(`<link rel="prev" href="/s/pseudoyulife?before=3980">${html}`)
+  const page = parseChannel(`<link rel="prev" href="/s/neilzeelife?before=3980">${html}`)
 
   it('gives each post an id, time, title, html and images, and a cursor to older ones', () => {
     assert.equal(parseChannel(html).before, undefined)
