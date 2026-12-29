@@ -1,11 +1,22 @@
-// Draws public/map/asakusa.json, the map round the window (SkyMap.vue): OpenStreetMap's streets, river, rail and
-// public cameras in a box over Asakusa, in whole metres from the box's north-west corner. District level, nothing
-// closer. © OpenStreetMap contributors (ODbL), credited in the footer. Run by hand: npx tsx scripts/asakusa-map.ts
+// Draws public/map/chongqing.json, the map round the window (SkyMap.vue): OpenStreetMap's streets, Jialing River and
+// rail in a box over Chongqing, in whole metres from the box's north-west corner. District level, nothing closer.
+// © OpenStreetMap contributors (ODbL), credited in the footer. Run by hand: npx tsx scripts/chongqing-map.ts
 import fs from 'node:fs'
 
-const OUT = 'public/map/asakusa.json'
-// south, west, north, east: about 3.4 by 2.8 km, Sensō-ji a little west of the middle, the Sumida on the east side
-const BOX = [35.700, 139.776, 35.725, 139.814] as const
+const OUT = 'public/map/chongqing.json'
+// south, west, north, east: about 6.8 by 4.0 km, around Shuanggang Road, with the Jialing through the upper half
+const BOX = [29.543, 106.521, 29.579, 106.591] as const
+// a point on the Jialing by the hotel; the page anchors the map on it (desktop: centred, phone: bottom strip)
+const ANCHOR = [29.5696, 106.5582] as const
+// a few names, as on the old Asakusa map; hard-coded because the hotel is not in OSM and the river relation spans
+// the whole province. The page's clear-margin filter decides which of them can actually be shown.
+const LABELS: [string, number, number][] = [
+  ['嘉陵江', 29.5704, 106.5452],
+  ['曾家岩', 29.5720, 106.5450],
+  ['江北城', 29.5742, 106.5710],
+  ['双钢路', 29.5632, 106.5586],
+  ['翰文大酒店', 29.5635, 106.5588],
+]
 const [S, W, N, E] = BOX
 const KX = Math.cos((S + N) / 2 * Math.PI / 180) * 111320
 const KY = 110574
@@ -33,15 +44,6 @@ const CLASS: Record<string, number> = {
   living_street: 3,
   pedestrian: 3,
 }
-// the few names worth a label, by their Japanese name in OSM
-const PLACES: [string, string, string][] = [
-  ['金龍山 浅草寺', 'SENSO-JI', 'amenity=place_of_worship'],
-  ['雷門', 'KAMINARIMON', ''],
-  ['吾妻橋', 'AZUMABASHI', 'bridge'],
-  ['駒形橋', 'KOMAGATABASHI', 'bridge'],
-  ['言問橋', 'KOTOTOI BR.', 'bridge'],
-]
-
 // each statement bounded by the box, relations output whole so their rings can be joined
 const B = `(${BOX.join(',')})`
 const QUERY = `[out:json][timeout:180];
@@ -54,7 +56,7 @@ const QUERY = `[out:json][timeout:180];
   relation["natural"="water"]${B};
   way["waterway"="riverbank"]${B};
   relation["waterway"="riverbank"]${B};
-  nwr["name"~"^(${PLACES.map(p => p[0]).join('|')})$"]${B};
+  way["waterway"="river"]["name"="嘉陵江"]${B};
 );
 out geom;`
 
@@ -271,9 +273,9 @@ function d(lines: Pt[][], close = false) {
 const els = await fetchOsm()
 const roads: Pt[][][] = [[], [], []]
 const rail: Pt[][] = []
+const rivers: Pt[][] = []
 const water: Pt[][] = []
 const cams: [number, number, number | null][] = []
-const labels: [string, number, number][] = []
 const geom = (g: { lat: number, lon: number }[]) => g.map(p => xy(p.lat, p.lon))
 
 for (const el of els) {
@@ -301,6 +303,10 @@ for (const el of els) {
       ])
     }
   }
+  if (el.type === 'way' && el.geometry && t.waterway === 'river' && t.name === '嘉陵江') {
+    for (const run of clipLine(geom(el.geometry)))
+      rivers.push(simplify(run, 1.5))
+  }
   if (t.natural === 'water' || t.waterway === 'riverbank') {
     const parts = el.type === 'relation'
       ? rings((el.members ?? []).filter(m => m.type === 'way' && m.geometry).map(m => geom(m.geometry!)))
@@ -317,33 +323,7 @@ for (const el of els) {
   }
 }
 
-// a label at each named place: a node, or the middle of a way (a bridge's deck) or of the largest way of a name
-for (const [ja, en, kind] of PLACES) {
-  const hits = els.filter(el => el.tags?.name === ja && (!kind || (kind === 'bridge'
-    ? el.tags.bridge === 'yes' || el.tags.man_made === 'bridge'
-    : el.tags[kind.split('=')[0]] === kind.split('=')[1])))
-  const pts = hits.flatMap(el => el.type === 'node'
-    ? [
-        xy(el.lat!, el.lon!),
-      ]
-    : el.geometry
-      ? geom(el.geometry)
-      : (el.members ?? []).flatMap(m => m.geometry
-          ? geom(m.geometry)
-          : []))
-  if (!pts.length) {
-    console.warn(`no ${ja} in the box`)
-    continue
-  }
-  const x = pts.reduce((a, p) => a + p[0], 0) / pts.length
-  const y = pts.reduce((a, p) => a + p[1], 0) / pts.length
-  labels.push([
-    en,
-    Math.round(x),
-    Math.round(y),
-  ])
-}
-
+const [ax, ay] = xy(ANCHOR[0], ANCHOR[1])
 const map = {
   note: '© OpenStreetMap contributors, ODbL. Whole metres from the north-west corner of box (S, W, N, E)',
   box: BOX,
@@ -355,12 +335,24 @@ const map = {
   ],
   roads: roads.map(r => d(r)),
   rail: d(rail),
+  rivers: d(rivers),
   water: d(water, true),
   cams: cams.sort((a, b) => a[1] - b[1] || a[0] - b[0]),
-  labels,
+  labels: LABELS.map(([name, lat, lon]) => {
+    const [x, y] = xy(lat, lon)
+    return [
+      name,
+      Math.round(x),
+      Math.round(y),
+    ] as [string, number, number]
+  }),
+  anchor: [
+    Math.round(ax),
+    Math.round(ay),
+  ],
 }
 fs.mkdirSync('public/map', { recursive: true })
 fs.writeFileSync(OUT, `${JSON.stringify(map)}\n`)
 const { gzipSync } = await import('node:zlib')
 const raw = fs.readFileSync(OUT)
-console.log(`${OUT}: ${(raw.length / 1024).toFixed(1)} KB, ${(gzipSync(raw).length / 1024).toFixed(1)} KB gzip; ${roads.map(r => r.length).join('/')} road runs, ${rail.length} rail, ${water.length} water rings, ${cams.length} cameras, labels ${labels.map(l => l[0]).join(', ')}`)
+console.log(`${OUT}: ${(raw.length / 1024).toFixed(1)} KB, ${(gzipSync(raw).length / 1024).toFixed(1)} KB gzip; ${roads.map(r => r.length).join('/')} road runs, ${rail.length} rail, ${rivers.length} river runs, ${water.length} water rings, ${cams.length} cameras, labels ${map.labels.map(l => l[0]).join(', ')}; anchor ${map.anchor.join('/')}`)

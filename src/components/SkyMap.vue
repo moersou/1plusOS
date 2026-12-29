@@ -2,29 +2,30 @@
 import { corners, machineView } from '~/logics/machine'
 import { crossing, feed } from '~/logics/sky'
 
-// The map round the window: Asakusa from overhead, as the Machine sees it. OpenStreetMap's streets, river, rail and
-// public cameras (public/map/asakusa.json, drawn by scripts/asakusa-map.ts), a lat/long graticule at real coordinates.
+// The map round the window: Chongqing from overhead, as the Machine sees it. OpenStreetMap's streets, Jialing River
+// and rail (public/map/chongqing.json, drawn by scripts/chongqing-map.ts), a lat/long graticule at real coordinates.
 // Its own chunk, fetched once the page is idle; until it comes the ground alone shows, and its arrival moves nothing.
-// Desktop: the Sumida at Azumabashi in the right margin, the map drifting up as the page scrolls (on the compositor).
-// Phones: the strip under the window holds Kaminarimon and the river
-interface AsakusaMap {
+// Desktop: the Jialing behind the window, in both margins, the map drifting up as the page scrolls (on the compositor).
+// Phones: the strip under the window holds the river and the streets around it
+interface ChongqingMap {
   box: [number, number, number, number]
   size: [number, number]
   k: [number, number]
   roads: [string, string, string]
   rail: string
+  rivers: string
   water: string
   cams: [number, number, number | null][]
   labels: [string, number, number][]
+  anchor: [number, number]
 }
-const map = shallowRef<AsakusaMap>()
-fetch('/map/asakusa.json').then(r => r.ok
+const map = shallowRef<ChongqingMap>()
+fetch('/map/chongqing.json').then(r => r.ok
   ? r.json()
   : undefined).then(m => map.value = m).catch(() => {})
 
 const { width: vw } = useWindowSize({ includeScrollbar: false })
 const GRID = 0.0025
-const at = (name: string) => map.value?.labels.find(l => l[0] === name)
 
 const frame = computed(() => {
   const m = map.value
@@ -33,22 +34,16 @@ const frame = computed(() => {
   const [W, H] = m.size
   const w = vw.value
   const phone = w <= 720
-  const az = at('AZUMABASHI') ?? ['', W * 0.6, H * 0.6]
-  const km = at('KAMINARIMON') ?? az
-  // px per metre: at this scale the cameras west of the temple reach the left margin
+  // px per metre: wide enough to keep the Jialing and more of the city in the margins
   const s = phone
-    ? 0.6
-    : Math.min(1.4, Math.max(0.6, w / 2000))
-  const [ax, ay] = phone
-    ? [(az[1] + km[1]) / 2, (az[2] + km[2]) / 2]
-    : [az[1], az[2]]
+    ? 0.45
+    : Math.min(0.9, Math.max(0.45, w / 2800))
+  const [ax, ay] = m.anchor
   // the window's side margin (machine.css: 16px to 1100, then centred at 1160)
   const margin = w <= 1100
     ? 16
     : Math.max(0, (w - 1160) / 2)
-  const left = (phone
-    ? w / 2
-    : w - Math.max(margin * 0.65, 8)) - ax * s
+  const left = w / 2 - ax * s
   // a place's name only where all of it is in the clear: not under the window, not off the screen (10px mono, 6.6px a
   // letter with its spacing)
   const clear = (a: number, b: number) => phone
@@ -130,6 +125,8 @@ onBeforeUnmount(() => clearTimeout(off))
     <div ref="pan" class="pan" :class="{ phone: frame.phone }" :style="frame.style">
       <svg :viewBox="`0 0 ${frame.W} ${frame.H}`" width="100%" height="100%">
         <path class="water" :d="map.water" />
+        <path class="river-bank" :d="map.rivers" />
+        <path class="river" :d="map.rivers" />
         <path class="r3" :d="map.roads[2]" />
         <path class="r2" :d="map.roads[1]" />
         <path class="r1" :d="map.roads[0]" />
@@ -199,6 +196,21 @@ svg * {
   /* the banks, so the river holds on the dark ground at night too */
   stroke: var(--sky-line);
   stroke-width: 0.75;
+}
+/* the Jialing is an OSM river centreline here, so it is a wide stroke with a bank rather than a filled ring */
+.river-bank {
+  fill: none;
+  stroke: var(--sky-line);
+  stroke-width: 220;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.river {
+  fill: none;
+  stroke: var(--sky-water);
+  stroke-width: 200;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .r3 {
   stroke: var(--sky-street);

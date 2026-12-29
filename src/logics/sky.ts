@@ -147,9 +147,9 @@ export function skyOf(at: Date): Sky {
   }
 }
 
-/** the middle of the map round the window (scripts/asakusa-map.ts's box): the overhead feed's id */
-export const FEED = { lat: 35.7125, lon: 139.795 }
-/** 35.7125N 139.7950E */
+/** the Jialing anchor of the map round the window (scripts/chongqing-map.ts's box): the overhead feed's id */
+export const FEED = { lat: 29.5696, lon: 106.5582 }
+/** 29.5696N 106.5582E */
 export function coordOf(lat: number, lon: number, dp = 4) {
   return `${Math.abs(lat).toFixed(dp)}${lat < 0
     ? 'S'

@@ -29,7 +29,7 @@ const WipeClock = later(() => import('./WipeClock.vue'))
         </RouterLink> · Memory compression in <span class="wc"><WipeClock /></span>
       </p>
       <p class="credit">
-        Map of Asakusa <a class="a" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors (ODbL)</a>
+        Map of Chongqing <a class="a" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors (ODbL)</a>
       </p>
       <p v-if="showFiles" class="credit">
         Person of Interest © Warner Bros. Television, Kilter Films, Bad Robot. Sounds used as homage.

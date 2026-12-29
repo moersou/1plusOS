@@ -175,26 +175,21 @@ function frame(title: string, body: El, right = 'ADMIN · CHONGQING') {
   img(svg(W, H, `<path d="${corners(12, 76, W - 24, H - 88, 18)}" stroke="${C.line}" stroke-width="1.5" fill="none"/>`), W, H, { position: 'absolute', left: 0, top: 0 }))
 }
 
-// ---- the map: Asakusa overhead (public/map/asakusa.json, OpenStreetMap), at night's inks; drawn once ----
-interface AsakusaMap { size: [number, number], box: [number, number, number, number], k: [number, number], roads: string[], rail: string, water: string }
+// ---- the map: Chongqing overhead (public/map/chongqing.json, OpenStreetMap), at night's inks; drawn once ----
+interface ChongqingMap { size: [number, number], box: [number, number, number, number], k: [number, number], roads: string[], rail: string, rivers: string, water: string }
 let mapPng: Promise<string> | undefined
-// the panel on home, px per metre and the metre the panel is centred on (between Sensō-ji and Kaminarimon); place
-// names set where asakusa.json has them, moved clear of the box
+// the panel on home, px per metre and the metre the panel is centred on (the Jialing by Shuanggang Road)
 export const MAP = {
   w: 440,
   h: 348,
-  ppm: 0.2,
-  cx: 1900,
-  cy: 1450,
-  labels: [
-    ['SENSO-JI', 292, 36],
-    ['SUMIDA', 352, 300],
-    ['KAMINARIMON', 30, 280],
-  ] as [string, number, number][],
+  ppm: 0.13,
+  cx: 3602,
+  cy: 1039,
+  labels: [] as [string, number, number][],
 }
 function mapImage() {
   return mapPng ??= (async () => {
-    const m: AsakusaMap = JSON.parse(readFileSync(new URL('../../public/map/asakusa.json', import.meta.url), 'utf-8'))
+    const m: ChongqingMap = JSON.parse(readFileSync(new URL('../../public/map/chongqing.json', import.meta.url), 'utf-8'))
     const { w, h, ppm, cx, cy } = MAP
     const sw = (px: number) => px / ppm
     // the graticule at every 0.0025 degrees, as on the site
@@ -207,6 +202,8 @@ function mapImage() {
     const body = `<rect width="${w}" height="${h}" fill="#121314"/>
 <g transform="translate(${w / 2 - cx * ppm} ${h / 2 - cy * ppm}) scale(${ppm})" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <path d="${m.water}" fill="#050505" fill-rule="evenodd" stroke="#2b2e31" stroke-width="${sw(0.75)}"/>
+<path d="${m.rivers}" stroke="#2b2e31" stroke-width="220" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${m.rivers}" stroke="#050505" stroke-width="200" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="${m.roads[2]}" stroke="#1d1f21" stroke-width="${sw(0.75)}"/>
 <path d="${m.roads[1]}" stroke="#2b2e31" stroke-width="${sw(1)}"/>
 <path d="${m.roads[0]}" stroke="#4b5056" stroke-width="${sw(1.5)}"/>
@@ -244,7 +241,7 @@ function home(card: Extract<OgCard, { kind: 'home' }>, map: string) {
     background: C.sel,
     marginRight: 12,
   }), `${card.records} RECORDS · SINCE ${card.since}`)), h('div', { flexGrow: 1 }),
-  // overhead, Asakusa: the admin boxed at the scale of the district, nothing closer
+  // overhead, Chongqing: the admin boxed at the scale of the district, nothing closer
   h('div', { flexDirection: 'column', width: w + 2, border: `1px solid ${C.line}` }, h('div', {
     height: 34,
     alignItems: 'center',
@@ -252,7 +249,7 @@ function home(card: Extract<OgCard, { kind: 'home' }>, map: string) {
     background: C.desk,
     borderBottom: `1px solid ${C.line}`,
     ...mono(16, C.muted),
-  }, h('div', { color: C.text }, 'OVERHEAD · ASAKUSA'), h('div', { flexGrow: 1 }), '35.71N 139.79E'), h('div', {
+  }, h('div', { color: C.text }, 'OVERHEAD · CHONGQING'), h('div', { flexGrow: 1 }), '29.57N 106.56E'), h('div', {
     width: w,
     height: mh,
     position: 'relative',

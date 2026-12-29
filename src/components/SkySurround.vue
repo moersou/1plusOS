@@ -2,7 +2,7 @@
 import { useNow } from '~/logics/now'
 import { clock, coordOf, FEED, replay, sky, weatherOf } from '~/logics/sky'
 
-// Round the window: Asakusa from overhead, the Machine's feed of it. The ground and every ink are poi.css's sky tokens,
+// Round the window: Chongqing from overhead, the Machine's feed of it. The ground and every ink are poi.css's sky tokens,
 // read off --sun (the sun's elevation), which index.html sets before paint and this keeps in step: a paper map by day,
 // a dark one with dim lit streets by night. The map itself (SkyMap) comes in its own chunk once the page is idle; the
 // HUD in the corner reads the feed's centre, the time and sun the page shows, and the weather
@@ -63,7 +63,7 @@ const hud = computed(() => {
     <i v-if="weather.kind" :class="weather.kind === 'rain' ? 'fall' : 'drift'" />
     <i class="cn tl" /><i class="cn tr" /><i class="cn bl" /><i class="cn br" />
     <p v-if="idle" class="hud">
-      <span class="id">OVERHEAD · ASAKUSA</span>
+      <span class="id">OVERHEAD · CHONGQING</span>
       <span v-for="([l, more], i) in hud" :key="i" :class="{ more: !l }">{{ l }}<i>{{ more }}</i></span>
     </p>
   </div>
