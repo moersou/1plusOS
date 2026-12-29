@@ -58,7 +58,7 @@ const MAX_Q = 240
 const MAX_REPLY = 700
 const REFUSAL = 'NOT IN MY RECORDS.'
 const ABORTED = 'SIMULATION ABORTED · PARTIAL ANSWER'
-// the site and this deployment's own Vercel previews; localhost under `vite` only
+// the site and this deployment's own Vercel/Netlify previews; localhost under `vite` only
 const HOSTS = new Set(['1plus.me', 'www.1plus.me'])
 // CLASSES in src/logics/machine.ts
 const CLASSES = [
@@ -343,6 +343,19 @@ function frames(hits: Hit[]) {
   }))
 }
 
+function deployHostname(value: string | undefined) {
+  if (!value)
+    return ''
+  try {
+    return new URL(value.includes('://')
+      ? value
+      : `https://${value}`).hostname
+  }
+  catch {
+    return ''
+  }
+}
+
 function allowed(origin: string | null) {
   if (!origin)
     return false
@@ -350,7 +363,8 @@ function allowed(origin: string | null) {
     const u = new URL(origin)
     if (!process.env.VERCEL && (u.hostname === 'localhost' || u.hostname === '127.0.0.1'))
       return true
-    return u.protocol === 'https:' && (HOSTS.has(u.hostname) || (!!process.env.VERCEL_URL && u.hostname === process.env.VERCEL_URL))
+    const deployHosts = [process.env.VERCEL_URL, process.env.URL, process.env.DEPLOY_PRIME_URL].map(deployHostname)
+    return u.protocol === 'https:' && (HOSTS.has(u.hostname) || deployHosts.includes(u.hostname))
   }
   catch {
     return false

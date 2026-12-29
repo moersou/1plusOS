@@ -5,13 +5,15 @@ command = "pnpm run build"
 [build.environment]
 NODE_VERSION = "22"
 
+[functions]
+node_bundler = "esbuild"
+included_files = ["api/_data/index/**"]
+
+# Pages are prerendered by vite-ssg. Do not add a /* -> /index.html fallback here: Netlify applies redirects ahead of
+# function paths, so it would swallow /api/* and /daily/feed.xml before netlify/functions/api.ts can answer.
+
 [[headers]]
 for = "/assets/*"
 
 [headers.values]
 Cache-Control = "public, max-age=31536000, immutable"
-
-[[redirects]]
-from = "/*"
-to = "/index.html"
-status = 200
