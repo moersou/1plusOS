@@ -1,9 +1,8 @@
-// The blog's own comments UI talks to Remark42 (comments.pseudoyu.com) directly. Its session cookies are host-only on
-// comments.pseudoyu.com, so www's script cannot read the XSRF token from document.cookie; the nginx in front of
-// Remark42 hands it out at GET /xsrf, to https://www.pseudoyu.com only (docs/artideck/specs/2026-12-06-comments-design.md)
-
-export const HOST = 'https://comments.pseudoyu.com'
-export const SITE = 'pseudoyu.com'
+// A local preview uses only the loopback proxy. Production cookies stay on the comment host.
+const localTrial = import.meta.env?.DEV
+export const HOST = localTrial ? 'http://localhost:4383' : 'https://comment.1plus.me'
+export const COMMENT_DOMAIN = new URL(HOST).host
+export const SITE = '1plus.me'
 
 export interface R42User {
   id: string
@@ -69,7 +68,7 @@ export class RequestError extends Error {
  *  a local copy shows the real thread
  */
 export function threadUrl(path: string): string {
-  const url = `https://www.pseudoyu.com${path}`
+  const url = `https://1plus.me${path}`
   return url.endsWith('/')
     ? url
     : `${url}/`
@@ -88,7 +87,7 @@ export function createClient({ host = HOST, site = SITE, fetch = (...args) => gl
   // the token has arrived: a request made after that may hold one older than a sign-in in another tab
   let held = false
 
-  // Empty when there is no session (or this page is not on www): requests then go without the header. Undefined when
+  // Empty when there is no session (or the cookie is absent): requests then go without the header. Undefined when
   // /xsrf couldn't be reached or answered with an error, which says nothing about the session
   function xsrf() {
     if (!token) {
@@ -235,7 +234,15 @@ export function createClient({ host = HOST, site = SITE, fetch = (...args) => gl
     emailConfirm: (tokenValue: string) => session<R42User>('/auth/email/login', { token: tokenValue }),
     /** A sign-in finished elsewhere (the OAuth popup): the next request asks for the new session's token */
     refresh: clear,
-    logout: () => session<unknown>('/auth/logout', {}),
+    logout: async () => {
+      try {
+        // Remark42 may return success with an empty body.
+        await request(`/auth/logout?${query({})}`)
+      }
+      finally {
+        clear()
+      }
+    },
   }
 }
 

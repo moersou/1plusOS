@@ -6,7 +6,7 @@ import { DEFAULT_UI, readUi } from '~/logics/comments-flag'
 import { found } from '~/logics/finds'
 import { jst } from '~/logics/jst'
 import { jstDay, machineRecords, markOpened, markRead, pageName, recordNo } from '~/logics/machine'
-import { threadUrl } from '~/logics/remark42'
+import { HOST, SITE, threadUrl } from '~/logics/remark42'
 import { recordReads } from '~/logics/seen'
 
 const { frontmatter } = defineProps({
@@ -97,8 +97,8 @@ function initRemark42() {
     return
 
   const remark_config = {
-    host: 'https://comments.pseudoyu.com',
-    site_id: '1plus.me',
+    host: HOST,
+    site_id: SITE,
     components: ['embed', 'counter'],
     max_shown_comments: 20,
     simple_view: true,

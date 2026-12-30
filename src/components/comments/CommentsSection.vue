@@ -2,7 +2,7 @@
 import type { R42Sort, R42Thread } from '~/logics/remark42'
 import { client, countOf, forgetCount, isAdmin, me, startSession } from '~/logics/comments-session'
 import { flatten, pad, stamp, subjects } from '~/logics/comments-thread'
-import { HOST, SITE } from '~/logics/remark42'
+import { COMMENT_DOMAIN, HOST, SITE } from '~/logics/remark42'
 import CommentForm from './CommentForm.vue'
 import CommentNode from './CommentNode.vue'
 import SignIn from './SignIn.vue'
@@ -199,7 +199,7 @@ async function toggleReadOnly() {
           <button type="button" class="btn sm" @click="load(true)">
             RETRY
           </button>
-          <a class="a" :href="fallback" target="_blank" rel="noopener">在 comments.pseudoyu.com 看 ↗</a>
+          <a class="a" :href="fallback" target="_blank" rel="noopener">在 {{ COMMENT_DOMAIN }} 看 ↗</a>
         </div>
       </div>
 

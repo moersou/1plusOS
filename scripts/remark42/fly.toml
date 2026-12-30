@@ -1,0 +1,29 @@
+app = "1plus-remark42"
+primary_region = "nrt"
+
+[build]
+dockerfile = "Dockerfile"
+
+[env]
+SITE = "1plus.me"
+REMARK_URL = "https://comment.1plus.me"
+REMARK_ADDRESS = "127.0.0.1"
+REMARK_PORT = "8080"
+AUTH_ANON = "true"
+PREMODERATION = "all"
+
+[[mounts]]
+source = "comments"
+destination = "/srv/var"
+initial_size = "1gb"
+
+[http_service]
+internal_port = 8081
+force_https = true
+auto_stop_machines = "stop"
+auto_start_machines = true
+min_machines_running = 0
+
+[[vm]]
+size = "shared-cpu-1x"
+memory = "256mb"

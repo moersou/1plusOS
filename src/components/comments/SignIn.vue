@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { R42Provider } from '~/logics/remark42'
 import { client, config, me, refreshMe } from '~/logics/comments-session'
+import { COMMENT_DOMAIN } from '~/logics/remark42'
 
 const open = defineModel<boolean>({ required: true })
 
@@ -156,7 +157,7 @@ function anonymous() {
   <dialog ref="dialog" class="win si" aria-labelledby="si-title" @close="open = false" @click.self="open = false">
     <div class="wbar">
       <span id="si-title">IDENTIFY</span>
-      <span class="meta">comments.pseudoyu.com</span>
+      <span class="meta">{{ COMMENT_DOMAIN }}</span>
       <button type="button" class="x" aria-label="Close" @click="open = false">
         ×
       </button>

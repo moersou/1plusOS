@@ -3,20 +3,14 @@ import type { R42Config, R42User } from './remark42'
 import { computed, ref, shallowRef } from 'vue'
 import { createClient } from './remark42'
 
-/** Neil's three accounts (GitHub, X, Telegram): the yellow box, the ADMIN tag, and the only ones shown admin actions */
-export const ADMIN_IDS = new Set([
-  'github_1cb89d80a6a3c9ad0a8dd4c94655368ed891dc33',
-  'twitter_0706f0c921ef6cad12e66652a0930d7ef3264403',
-  'telegram_be1e28a5fca6a468b8a66f0c717be2ff1308c484',
-])
-
 /** undefined while it is being asked, null when nobody is signed in */
 export const me = ref<R42User | null>()
 export const config = shallowRef<R42Config>()
+export const adminIds = computed(() => new Set(config.value?.admins ?? []))
 export const client = createClient({
   onSignedOut: () => me.value = null,
 })
-export const isAdmin = computed(() => !!me.value && ADMIN_IDS.has(me.value.id))
+export const isAdmin = computed(() => !!me.value && adminIds.value.has(me.value.id))
 
 let started: Promise<void> | undefined
 /** Who is signed in and Remark42's settings, asked once per page load */

@@ -37,22 +37,22 @@ const json = (body: unknown, status = 200) => Response.json(body, { status })
 
 describe('threadUrl', () => {
   it('files every thread under the live site with a trailing slash, as the old embed did', () => {
-    assert.equal(threadUrl('/zh/2025/03/18/weekly_review_87'), 'https://www.pseudoyu.com/zh/2025/03/18/weekly_review_87/')
-    assert.equal(threadUrl('/posts/hello/'), 'https://www.pseudoyu.com/posts/hello/')
+    assert.equal(threadUrl('/zh/2025/03/18/weekly_review_87'), 'https://1plus.me/zh/2025/03/18/weekly_review_87/')
+    assert.equal(threadUrl('/posts/hello/'), 'https://1plus.me/posts/hello/')
   })
 })
 
 describe('createClient', () => {
   it('asks /xsrf once and sends its token with every request, cookies included', async () => {
     const s = stub(() => json({ url: 'u', count: 3 }))
-    const client = createClient({ host: HOST, site: 'pseudoyu.com', fetch: s.fetch })
-    await client.count('https://www.pseudoyu.com/a/')
-    await client.count('https://www.pseudoyu.com/b/')
+    const client = createClient({ host: HOST, site: '1plus.me', fetch: s.fetch })
+    await client.count('https://1plus.me/a/')
+    await client.count('https://1plus.me/b/')
 
     assert.equal(s.xsrfCalls(), 1)
     assert.ok(s.calls.every(c => c.init.credentials === 'include'))
     assert.deepEqual(s.apiCalls().map(header), ['t1', 't1'])
-    assert.equal(s.apiCalls()[0].url, `${HOST}/api/v1/count?site=pseudoyu.com&url=https%3A%2F%2Fwww.pseudoyu.com%2Fa%2F`)
+    assert.equal(s.apiCalls()[0].url, `${HOST}/api/v1/count?site=1plus.me&url=https%3A%2F%2F1plus.me%2Fa%2F`)
   })
 
   it('sends no token header when /xsrf has none (signed out, or another origin)', async () => {
@@ -60,7 +60,7 @@ describe('createClient', () => {
       comments: [],
       info: { url: 'u', count: 0 },
     }), [''])
-    await createClient({ host: HOST, fetch: s.fetch }).find('https://www.pseudoyu.com/a/')
+    await createClient({ host: HOST, fetch: s.fetch }).find('https://1plus.me/a/')
     assert.equal(header(s.apiCalls()[0]), null)
   })
 
@@ -90,7 +90,7 @@ describe('createClient', () => {
     })
 
     assert.equal(await client.user(), null)
-    await assert.rejects(client.vote('c1', 'https://www.pseudoyu.com/a/', 1), Unauthorized)
+    await assert.rejects(client.vote('c1', 'https://1plus.me/a/', 1), Unauthorized)
     assert.equal(s.apiCalls().length, 4)
     assert.equal(signedOut, 2)
   })
@@ -116,7 +116,7 @@ describe('createClient', () => {
       : json({ url: 'u', count: 0 }), ['', ''])
     const client = createClient({ host: HOST, fetch: s.fetch })
     assert.equal(await client.user(), null)
-    await client.count('https://www.pseudoyu.com/a/')
+    await client.count('https://1plus.me/a/')
 
     assert.equal(s.xsrfCalls(), 1)
     assert.deepEqual(s.apiCalls().map(header), [null, null])
@@ -128,7 +128,7 @@ describe('createClient', () => {
       : json({ url: 'u', count: 0 }), ['t1', '', ''])
     const client = createClient({ host: HOST, fetch: s.fetch })
     assert.equal(await client.user(), null)
-    await client.count('https://www.pseudoyu.com/a/')
+    await client.count('https://1plus.me/a/')
 
     assert.equal(s.xsrfCalls(), 2)
     assert.deepEqual(s.apiCalls().map(header), ['t1', null, null])
@@ -140,7 +140,7 @@ describe('createClient', () => {
       : json({ url: 'u', count: 0 }), [''])
     const client = createClient({ host: HOST, fetch: s.fetch })
     const [, user] = await Promise.all([
-      client.count('https://www.pseudoyu.com/a/'),
+      client.count('https://1plus.me/a/'),
       client.user(),
     ])
 
@@ -161,7 +161,7 @@ describe('createClient', () => {
           })
         : json({ url: 'u', count: 0 }), ['', 't2'])
     const client = createClient({ host: HOST, fetch: s.fetch })
-    await client.count('https://www.pseudoyu.com/a/')
+    await client.count('https://1plus.me/a/')
     const user = await client.user()
 
     assert.equal(user?.id, 'github_1')
@@ -231,7 +231,7 @@ describe('createClient', () => {
         ? new Response('', { status: 401 })
         : json({ url: 'u', count: 0 }), ['t1', '', ''])
       const client = createClient({ host: HOST, fetch: s.fetch })
-      await client.count('https://www.pseudoyu.com/a/')
+      await client.count('https://1plus.me/a/')
       await end(client)
 
       assert.equal(await client.user(), null)
@@ -257,7 +257,7 @@ describe('createClient', () => {
     }) as typeof globalThis.fetch
     const tick = () => new Promise(r => setTimeout(r, 0))
     const client = createClient({ host: HOST, fetch })
-    const count = client.count('https://www.pseudoyu.com/a/')
+    const count = client.count('https://1plus.me/a/')
     await tick()
     client.refresh()
     const first = client.user()
@@ -274,7 +274,7 @@ describe('createClient', () => {
 
   it('does not retry other errors', async () => {
     const s = stub(() => new Response('too many', { status: 429 }))
-    const error = await createClient({ host: HOST, fetch: s.fetch }).find('https://www.pseudoyu.com/a/').catch(e => e)
+    const error = await createClient({ host: HOST, fetch: s.fetch }).find('https://1plus.me/a/').catch(e => e)
     assert.ok(error instanceof RequestError)
     assert.equal(error.status, 429)
     assert.equal(s.apiCalls().length, 1)
@@ -285,20 +285,20 @@ describe('createClient', () => {
       comments: [],
       info: { url: 'u', count: 0 },
     }))
-    await createClient({ host: HOST, fetch: s.fetch }).find('https://www.pseudoyu.com/a/', '-time')
-    assert.equal(s.apiCalls()[0].url, `${HOST}/api/v1/find?site=pseudoyu.com&url=https%3A%2F%2Fwww.pseudoyu.com%2Fa%2F&format=tree&sort=-time`)
+    await createClient({ host: HOST, fetch: s.fetch }).find('https://1plus.me/a/', '-time')
+    assert.equal(s.apiCalls()[0].url, `${HOST}/api/v1/find?site=1plus.me&url=https%3A%2F%2F1plus.me%2Fa%2F&format=tree&sort=-time`)
   })
 
   it('posts a reply with its thread and parent', async () => {
     const s = stub(() => json({ id: 'c2' }))
-    await createClient({ host: HOST, fetch: s.fetch }).post({ text: 'hi', url: 'https://www.pseudoyu.com/a/', pid: 'c1' })
+    await createClient({ host: HOST, fetch: s.fetch }).post({ text: 'hi', url: 'https://1plus.me/a/', pid: 'c1' })
     const [call] = s.apiCalls()
-    assert.equal(call.url, `${HOST}/api/v1/comment?site=pseudoyu.com`)
+    assert.equal(call.url, `${HOST}/api/v1/comment?site=1plus.me`)
     assert.equal(call.init.method, 'POST')
     assert.deepEqual(JSON.parse(String(call.init.body)), {
       text: 'hi',
       pid: 'c1',
-      locator: { site: 'pseudoyu.com', url: 'https://www.pseudoyu.com/a/' },
+      locator: { site: '1plus.me', url: 'https://1plus.me/a/' },
     })
   })
 
@@ -317,13 +317,13 @@ describe('createClient', () => {
 
     const login = new URL(s.apiCalls()[0].url)
     assert.equal(`${login.origin}${login.pathname}`, `${HOST}/auth/anonymous/login`)
-    assert.deepEqual(Object.fromEntries(login.searchParams), { user: 'reader', aud: 'pseudoyu.com', site: 'pseudoyu.com' })
-    assert.equal(s.apiCalls()[2].url, `${HOST}/auth/logout?site=pseudoyu.com`)
+    assert.deepEqual(Object.fromEntries(login.searchParams), { user: 'reader', aud: '1plus.me', site: '1plus.me' })
+    assert.equal(s.apiCalls()[2].url, `${HOST}/auth/logout?site=1plus.me`)
     assert.deepEqual(s.apiCalls().map(header), ['t1', 't2', 't2', 't3'])
   })
 
   it('builds the popup address for an OAuth provider, coming back to a page that closes itself', () => {
     const client = createClient({ host: HOST })
-    assert.equal(client.loginUrl('github'), `${HOST}/auth/github/login?from=${encodeURIComponent(`${HOST}/web/iframe.html?selfClose`)}&site=pseudoyu.com`)
+    assert.equal(client.loginUrl('github'), `${HOST}/auth/github/login?from=${encodeURIComponent(`${HOST}/web/iframe.html?selfClose`)}&site=1plus.me`)
   })
 })

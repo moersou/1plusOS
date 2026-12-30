@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Row } from '~/logics/comments-thread'
-import { ADMIN_IDS, client, config, isAdmin, me } from '~/logics/comments-session'
+import { adminIds, client, config, isAdmin, me } from '~/logics/comments-session'
 import { failure, initials, pad, provider, stamp, voteRefusal } from '~/logics/comments-thread'
 import CommentForm from './CommentForm.vue'
 
@@ -20,7 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const c = computed(() => row.comment)
-const admin = computed(() => ADMIN_IDS.has(c.value.user.id))
+const admin = computed(() => adminIds.value.has(c.value.user.id))
 const mine = computed(() => !!me.value && me.value.id === c.value.user.id)
 // Remark42 lets an author change a comment for edit_duration seconds after writing it
 // every 15 s: useNow's own clock is a frame loop, and it takes no `interval`
