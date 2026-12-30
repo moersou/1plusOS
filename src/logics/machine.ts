@@ -51,7 +51,6 @@ export const SECTIONS = [
   ['Daily', '/daily'],
   ['Photos', '/photos'],
   ['Media', '/media'],
-  ['House', '/house'],
 ] as const
 
 export const PAGES = [

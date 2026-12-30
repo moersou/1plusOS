@@ -4,10 +4,6 @@ import { iconFor } from '~/logics/machine'
 import { showFiles } from '~/logics/show'
 import { SITE_YEAR } from '~/logics/site-year'
 
-const LINKS = [
-  ['Friends', '/friends'],
-  ['Media', '/media'],
-] as const
 // the anomaly tally, and the list it counts against, stay out of the first script
 const FindsCount = later(() => import('./FindsCount.vue'))
 // the clock to tonight's compression, the same: until it comes its place keeps its width
@@ -38,11 +34,12 @@ const WipeClock = later(() => import('./WipeClock.vue'))
       </p>
     </div>
     <nav aria-label="More">
-      <RouterLink v-for="[name, to] in LINKS" :key="to" class="a" :to="to">
-        <img class="ico" :src="iconFor(to)" alt="" width="16" height="16">{{ name }}
+      <RouterLink class="a" to="/media">
+        <img class="ico" :src="iconFor('/media')" alt="" width="16" height="16">Media
       </RouterLink>
       <a class="a" href="/feed.xml" target="_blank"><img class="ico" :src="iconFor('rss')" alt="" width="16" height="16">RSS</a>
-      <a class="a" href="https://github.com/moersou" target="_blank"><img class="ico" :src="iconFor('github')" alt="" width="16" height="16">GitHub</a>
+      <a class="a" href="https://t.me/neilzee" target="_blank" rel="noopener"><span class="ico i-ri-telegram-2-fill" aria-hidden="true" />Telegram</a>
+      <a class="a" href="https://wa.me/447566770755?text=hey%20there" target="_blank" rel="noopener"><span class="ico i-ri-whatsapp-fill" aria-hidden="true" />WhatsApp</a>
     </nav>
   </footer>
 </template>
