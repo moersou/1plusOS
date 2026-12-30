@@ -6,6 +6,7 @@ import fg from 'fast-glob'
 import matter from 'gray-matter'
 import { jst } from '../../src/logics/jst'
 import { excerpt, ogFile, routeOf, SITE } from '../../src/logics/og'
+import { SITE_YEAR } from '../../src/logics/site-year'
 
 export interface OgPage {
   route: string
@@ -71,7 +72,7 @@ export function ogPages(cwd = process.cwd()): OgPage[] {
     .sort((a, b) => +new Date(b.fm.date) - +new Date(a.fm.date))
   const no = new Map(records.map((p, i) => [p.route, records.length - i]))
   const count = (type: string) => records.filter(p => String(p.fm.type || 'blog').split('+').includes(type)).length
-  const since = Math.min(...records.map(p => +jst(p.fm.date).slice(0, 4)))
+  const since = SITE_YEAR
 
   const pages: OgPage[] = []
   for (const { route, fm, content } of read) {

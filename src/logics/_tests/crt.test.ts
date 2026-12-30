@@ -76,7 +76,7 @@ describe('the CRT in plain words', () => {
       assert.equal(a.k === 'say' && a.lines.length, 3, q)
       assert.match(a.k === 'say'
         ? a.lines.join('\n')
-        : '', /NEIL[\s\S]*CLASS[\s\S]*CHONGQING[\s\S]*RECORDS {2}10 SINCE 2020/)
+        : '', /NEIL[\s\S]*CLASS[\s\S]*SJZ[\s\S]*RECORDS {2}10 SINCE 2025/)
     }
   })
 

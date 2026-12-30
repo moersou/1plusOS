@@ -2,6 +2,7 @@
 import { later } from '~/logics/later'
 import { analysis, machineRecords, recordNo, reducedMotion } from '~/logics/machine'
 import { useNow } from '~/logics/now'
+import { SITE_YEAR } from '~/logics/site-year'
 import photos from '../../photos/data'
 
 // out of the first script: the CRT comes as soon as the page is up, the rest once the page is idle, each in a box its
@@ -129,7 +130,7 @@ const OBJECTS = 5
              moves nothing. Its words and the full stop are new with each fact (keyed), so nothing on the page counts as
              moved; the button stays, and keeps the focus -->
         <h1 class="nmv">
-          Neil, in <span class="u" data-lock="source: home">Chongqing</span>, is
+          Neil, in <span class="u" data-lock="source: home">SJZ</span>, is
           <button
             ref="fact" class="u" :data-lock="`activity ${at % facts.length + 1}/${facts.length} · click for another`" :aria-label="`${cur[0]} ${cur[2]}`"
             @click="nextFact" @pointerenter="held = true" @pointerleave="held = false" @focus="held = true" @blur="held = false"
@@ -138,7 +139,7 @@ const OBJECTS = 5
           </button>
         </h1>
         <p class="lead nmv">
-          Writing here since {{ stats.first.slice(0, 4) }}: posts, notes, a Daily feed and photos.
+          Writing here since {{ SITE_YEAR }}: posts, notes, a Daily feed and photos.
         </p>
         <!-- its view: the hero is the file it keeps on the admin; nothing about work, the city and no closer. Hidden
              until M, so its portrait isn't fetched with the page -->
@@ -149,7 +150,7 @@ const OBJECTS = 5
           </div>
           <dl>
             <dt>Class</dt><dd>ADMIN</dd>
-            <dt>Location</dt><dd>CHONGQING</dd>
+            <dt>Location</dt><dd>SJZ</dd>
             <dt>Records</dt><dd>{{ stats.total }} · FIRST {{ stats.first }}</dd>
             <dt>Longest silence</dt><dd>{{ stats.gap }} DAYS · {{ stats.gapAt }}</dd>
             <template v-if="stats.sinceWeekly != null">

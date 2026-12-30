@@ -2,6 +2,7 @@
 import { useRoute, useRouter } from 'vue-router/auto'
 import { talks } from '../../data/talks'
 import { machineRecords } from '../logics/machine'
+import { SITE_YEAR } from '../logics/site-year'
 
 const route = useRoute()
 const records = machineRecords(useRouter().getRoutes())
@@ -31,15 +32,6 @@ const tabs = [
   },
 ]
 const cur = computed(() => tabs.find(t => route.path === t.to) || tabs[0])
-const since = computed(() => {
-  const kind = cur.value.to === '/notes'
-    ? 'note'
-    : 'blog'
-  const own = records.filter(r => r.type.split('+').includes(kind))
-  return own.length
-    ? own[own.length - 1].date.slice(0, 4)
-    : ''
-})
 // talks count as ListTalks's table does: a row each time one was given
 const given = (podcast: boolean) => talks.filter(t => (t.kind === 'podcast') === podcast).reduce((n, t) => n + t.presentations.length, 0)
 function talkLine() {
@@ -56,7 +48,7 @@ function talkLine() {
 // the seg counts every kind, talks by the same rows
 const segN = (t: typeof tabs[number]) => t.n ?? given(false) + given(true)
 const lines = computed(() => cur.value.n
-  ? [`${cur.value.n} records since ${since.value}`, 'a dot marks the ones you finished']
+  ? [`${cur.value.n} records since ${SITE_YEAR}`, 'a dot marks the ones you finished']
   : cur.value.to === '/talks'
     ? [
         talkLine(),

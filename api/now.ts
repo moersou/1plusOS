@@ -1,6 +1,6 @@
-// What Neil's computers say right now, from heyanpo.com (5 minutes delayed there), trimmed to what 1plus.me shows:
-// counts and kinds of agents, never what they work on; the weather and days of Chongqing, never closer
+import { forecast, holidays, localWeather } from './_lib/sjz.js'
 
+// Only device activity and music come from heyanpo.
 const SOURCE = 'https://heyanpo.com/api'
 const CACHE = 's-maxage=60, stale-while-revalidate=300'
 const TIMEOUT = 3000
@@ -35,11 +35,6 @@ function lamp(v: unknown) {
       ? false
       : null
 }
-function link(v: unknown) {
-  return typeof v === 'string' && /^https:\/\//.test(v)
-    ? v
-    : null
-}
 function list(v: unknown) {
   return Array.isArray(v)
     ? v.map(obj).filter(x => x !== null)
@@ -49,9 +44,9 @@ function list(v: unknown) {
 const COVER = /^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/
 const SPOTIFY_ID = /^[A-Z0-9]{22}$/i
 
-async function get(path: string): Promise<Obj | null> {
+async function get(url: string): Promise<Obj | null> {
   try {
-    const response = await fetch(`${SOURCE}/${path}`, {
+    const response = await fetch(url, {
       signal: AbortSignal.timeout(TIMEOUT),
       headers: { accept: 'application/json' },
     })
@@ -134,15 +129,12 @@ function playlist(v: unknown) {
   }
 }
 
-export function trim(home: Obj | null, records: Obj | null, at: number) {
+export function trim(home: Obj | null, records: Obj | null, at: number, current: Obj | null = null) {
   const mini = obj(home?.mini)
   const peers = obj(home?.peers)
   const hosts = obj(home?.hosts)
   const kinds = obj(mini?.kinds)
-  const weather = obj(home?.weather)
-  const days = obj(home?.days)
-  const leaves = obj(home?.leaves)
-  const by = leaves?.by
+  const date = new Date(at * 1000)
   // heyanpo counts the mini away after a quarter hour without a push; away, nothing it last said counts
   const live = mini?.live === true
   return {
@@ -178,44 +170,8 @@ export function trim(home: Obj | null, records: Obj | null, at: number) {
           arch: node(hosts?.arch, lamp(peers?.arch)),
         }
       : null,
-    weather: weather
-      ? {
-          temp: num(weather.temp),
-          kind: text(weather.kind, 24),
-          code: num(weather.code),
-          cloud: num(weather.cloud),
-          day: typeof weather.day === 'boolean'
-            ? weather.day
-            : null,
-          sunrise: text(weather.sunrise, 5),
-          sunset: text(weather.sunset, 5),
-        }
-      : null,
-    days: days
-      ? {
-          today: list(days.today).map(d => ({
-            en: text(d.en),
-            zh: text(d.zh),
-            url: link(d.url),
-          })),
-          next: list(days.next).slice(0, 2).map(d => ({
-            en: text(d.en),
-            zh: text(d.zh),
-            from: text(d.from, 10),
-            url: link(d.url),
-          })),
-        }
-      : null,
-    leaves: leaves
-      ? {
-          trees: list(leaves.trees).map(t => ({
-            tree: text(t.tree, 24),
-            turned: text(t.turned, 10),
-          })),
-          by: text(obj(by)?.en ?? by, 160),
-          url: link(leaves.url),
-        }
-      : null,
+    weather: localWeather(date, num(current?.temperature_2m), num(current?.weather_code), num(current?.cloud_cover)),
+    days: holidays(date),
     playlists: records
       ? {
           likes: playlist(records.likes),
@@ -230,12 +186,11 @@ export type Now = ReturnType<typeof trim>
 /** GET /api/now  Neil's live state, one trimmed object; a source that fails leaves its parts null */
 export async function GET(): Promise<Response> {
   const at = Math.floor(Date.now() / 1000)
-  const [home, records] = await Promise.all([
-    get('home'),
-    get('records'),
+  const [home, records, meteo] = await Promise.all([
+    get(`${SOURCE}/home`),
+    get(`${SOURCE}/records`),
+    get(forecast),
   ])
   const headers = { 'cache-control': CACHE }
-  if (!home && !records)
-    return Response.json({ at, down: true }, { headers })
-  return Response.json(trim(home, records, at), { headers })
+  return Response.json(trim(home, records, at, obj(meteo?.current)), { headers })
 }

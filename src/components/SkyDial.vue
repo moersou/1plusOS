@@ -3,7 +3,7 @@ import { found } from '~/logics/finds'
 import { say } from '~/logics/machine'
 import { clock, crossing, replay, sky, skyMode } from '~/logics/sky'
 
-// The one control for the look: every choice is a time in Beijing, the look is the sun over Chongqing then. The cell
+// The one control for the look: every choice is a time in Beijing, the look is the sun over SJZ then. The cell
 // shows that time and the phase; it opens the dial: Live, Paper, Screen, and a 24h strip of today's sun to drag
 // (SkyStrip, which the desk's window bar has too). The dial is SkyPop, in its own chunk: fetched as the cell is pointed
 // at or focused, so it is there by the click
@@ -29,12 +29,12 @@ function close(back = true) {
 
 // ---- the moments: each once a visit, none of them contact ----
 onMounted(() => {
-  // a visitor whose clock is not Beijing's, whose day is Chongqing's night or the other way round: why the site looks so
+  // a visitor whose clock is not Beijing's, whose day is SJZ's night or the other way round: why the site looks so
   const h = new Date().getHours()
   if (skyMode.value === 'live' && new Date().getTimezoneOffset() !== -480
     && sky.value.dark === (h >= 7 && h < 19) && !sessionStorage.getItem('poi-sky-told')) {
     sessionStorage.setItem('poi-sky-told', '1')
-    say(`CHONGQING TIME · ${sky.value.jst} CST · ${PHASE.value}`, 10000)
+    say(`SJZ TIME · ${sky.value.jst} CST · ${PHASE.value}`, 10000)
   }
 })
 const told = new Set<string>()
@@ -42,8 +42,8 @@ watch(crossing, (c) => {
   if (c && !told.has(c.kind)) {
     told.add(c.kind)
     say(c.kind === 'SUNSET'
-      ? 'SUNSET OVER CHONGQING · NIGHT OPTICS'
-      : 'SUNRISE OVER CHONGQING · DAY OPTICS', 12000)
+      ? 'SUNSET OVER SJZ · NIGHT OPTICS'
+      : 'SUNRISE OVER SJZ · DAY OPTICS', 12000)
     found('night-crossing')
   }
 })
@@ -53,7 +53,7 @@ watch(crossing, (c) => {
   <span class="sky">
     <button
       ref="cell" class="cell sky-cell" :aria-expanded="open" aria-haspopup="dialog"
-      :aria-label="`Chongqing time ${clock}${replay ? `, replaying ${sky.jst}` : ''}, ${sky.phase}: choose the look`" @click="toggle" @pointerenter="popFile" @focus="popFile"
+      :aria-label="`SJZ time ${clock}${replay ? `, replaying ${sky.jst}` : ''}, ${sky.phase}: choose the look`" @click="toggle" @pointerenter="popFile" @focus="popFile"
     >
       <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true">
         <template v-if="up">

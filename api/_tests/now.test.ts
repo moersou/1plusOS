@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 // eslint-disable-next-line test/no-import-node-test
 import { afterEach, describe, it, mock } from 'node:test'
+import { forecast, holidays, localWeather } from '../_lib/sjz.js'
 import { GET } from '../now.js'
 
 // heyanpo.com's two answers as they were on 12-06, each with fields pseudoyu.com must never pass on
@@ -139,6 +140,11 @@ function json(v: unknown) {
   })
 }
 function both(url: string) {
+  if (url === forecast) {
+    return json({
+      current: { temperature_2m: 3.4, weather_code: 0, cloud_cover: 4 },
+    })
+  }
   return json(url.endsWith('/home')
     ? home
     : records)
@@ -160,10 +166,19 @@ function paths(v: unknown, at = ''): string[] {
 afterEach(() => mock.restoreAll())
 
 describe('GET /api/now', () => {
+  it('uses Beijing midnight and includes lunar festivals and Qingming', () => {
+    assert.equal(holidays(new Date('2026-12-31T16:00Z')).today[0].zh, '元旦')
+    assert.equal(holidays(new Date('2027-02-05T04:00Z')).today[0].zh, '春节')
+    assert.equal(holidays(new Date('2027-04-05T04:00Z')).today[0].zh, '清明节')
+    assert.equal(holidays(new Date('2026-06-19T04:00Z')).today[0].zh, '端午节')
+    assert.equal(holidays(new Date('2026-09-25T04:00Z')).today[0].zh, '中秋节')
+    const night = localWeather(new Date('2026-06-21T14:00Z'), null, null, null)
+    assert.match(night.next, /^SUNRISE /)
+  })
   it('asks both of heyanpo\'s public endpoints and caches the answer for a minute', async () => {
     const calls = stubFetch(both)
     const response = await GET()
-    assert.deepEqual(calls.sort(), ['https://heyanpo.com/api/home', 'https://heyanpo.com/api/records'])
+    assert.deepEqual(calls.sort(), [forecast, 'https://heyanpo.com/api/home', 'https://heyanpo.com/api/records'])
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('cache-control'), 's-maxage=60, stale-while-revalidate=300')
   })
@@ -197,17 +212,13 @@ describe('GET /api/now', () => {
         'day',
         'sunrise',
         'sunset',
+        'next',
       ].map(f => `weather.${f}`),
       'days',
       'days.today',
+      ...['en', 'zh', 'url'].map(f => `days.today.[]${f}`),
       'days.next',
       ...['en', 'zh', 'from', 'url'].map(f => `days.next.[]${f}`),
-      'leaves',
-      'leaves.trees',
-      'leaves.trees.[]tree',
-      'leaves.trees.[]turned',
-      'leaves.by',
-      'leaves.url',
       'playlists',
       ...['likes', 'lake'].flatMap(p => [
         `playlists.${p}`,
@@ -235,9 +246,9 @@ describe('GET /api/now', () => {
       up: 16,
     })
     assert.equal(now.nodes.mbp.on, false)
-    assert.equal(now.weather.cloud, 60)
+    assert.equal(now.weather.cloud, 4)
     assert.equal(now.days.next.length, 2)
-    assert.equal(now.leaves.by, 'Japan Meteorological Agency website')
+    assert.ok(now.days.next.every((d: { url: string }) => d.url.startsWith('https://www.gov.cn/')))
     assert.equal(now.playlists.likes.total, 111)
     assert.equal(now.playlists.likes.tracks.length, 12)
     // a sleeve from anywhere but Spotify's image host, or a malformed id, is not passed on
@@ -266,7 +277,14 @@ describe('GET /api/now', () => {
     const t = Date.now()
     stubFetch((url, signal) => url.endsWith('/records')
       ? json(records)
-      : new Promise((_, reject) => signal!.addEventListener('abort', () => reject(signal!.reason))))
+      : new Promise((_, reject) => {
+          // AbortSignal.timeout alone does not keep the Node test runner alive.
+          const timer = setTimeout(() => reject(new Error('missing abort')), 5000)
+          signal!.addEventListener('abort', () => {
+            clearTimeout(timer)
+            reject(signal!.reason)
+          })
+        }))
     const response = await GET()
     const now = await response.json() as any
     assert.ok(Date.now() - t < 4500)
@@ -276,9 +294,6 @@ describe('GET /api/now', () => {
       'agents',
       'song',
       'nodes',
-      'weather',
-      'days',
-      'leaves',
     ])
       assert.equal(now[part], null, part)
     assert.equal(now.playlists.likes.total, 111)
@@ -293,15 +308,16 @@ describe('GET /api/now', () => {
     assert.equal(now.agents.n, 7)
   })
 
-  it('answers down, still 200, when both are down', async () => {
+  it('keeps local sun and holidays when all upstreams fail', async () => {
     stubFetch(() => {
       throw new TypeError('fetch failed')
     })
     const response = await GET()
     assert.equal(response.status, 200)
     const now = await response.json() as any
-    assert.equal(now.down, true)
+    assert.equal(now.weather.temp, null)
+    assert.ok(now.weather.sunset)
     assert.equal(typeof now.at, 'number')
-    assert.deepEqual(Object.keys(now).sort(), ['at', 'down'])
+    assert.equal(now.days.next.length, 2)
   })
 })

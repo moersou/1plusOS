@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { pickAt, sky, skyHeld, stepAt, sunAt } from '~/logics/sky'
 
-// Today's sun over Chongqing across 24 hours, with the time shown on it: drag the sun (or press anywhere on the strip)
+// Today's sun over SJZ across 24 hours, with the time shown on it: drag the sun (or press anywhere on the strip)
 // to pick a time, arrows for quarters of an hour. The top line's dial holds one, the desk's window bar a wide, low one
 const props = defineProps<{ compact?: boolean }>()
 

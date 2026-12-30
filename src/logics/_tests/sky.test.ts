@@ -13,21 +13,21 @@ function near(got: string, want: string, by = 3) {
 }
 
 describe('sunTimes', () => {
-  // Chongqing
+  // SJZ
   it('matches the almanac at the June solstice', () => {
     const t = sunTimes(new Date('2026-06-21T12:00:00+08:00'))
-    near(t.sunrise, '05:54')
-    near(t.sunset, '19:56')
+    near(t.sunrise, '04:59')
+    near(t.sunset, '19:48')
   })
   it('matches the almanac at the December solstice', () => {
     const t = sunTimes(new Date('2026-12-21T12:00:00+08:00'))
-    near(t.sunrise, '07:44')
-    near(t.sunset, '17:59')
+    near(t.sunrise, '07:34')
+    near(t.sunset, '17:05')
   })
   it('takes the day it is in Beijing, not where the clock is', () => {
     // 23:30 on the 20th in New York is already the 21st in Beijing
     const t = sunTimes(new Date('2026-12-20T23:30:00-05:00'))
-    near(t.sunrise, '07:44')
+    near(t.sunrise, '07:34')
   })
 })
 
@@ -45,15 +45,15 @@ describe('phaseOf', () => {
     assert.equal(phaseOf(5, true), 'day')
   })
   it('is dark below civil twilight only', () => {
-    assert.equal(skyOf(new Date('2026-12-06T18:20:00+08:00')).dark, false)
-    assert.equal(skyOf(new Date('2026-12-06T18:25:00+08:00')).dark, true)
-    assert.equal(skyOf(new Date('2026-12-06T17:50:00+08:00')).phase, 'golden')
-    assert.equal(skyOf(new Date('2026-12-06T07:34:00+08:00')).phase, 'dawn')
+    assert.equal(skyOf(new Date('2026-12-06T17:29:00+08:00')).dark, false)
+    assert.equal(skyOf(new Date('2026-12-06T17:35:00+08:00')).dark, true)
+    assert.equal(skyOf(new Date('2026-12-06T16:50:00+08:00')).phase, 'golden')
+    assert.equal(skyOf(new Date('2026-12-06T07:10:00+08:00')).phase, 'dawn')
   })
   it('puts the noon sun in the south', () => {
-    const s = sunAt(new Date('2026-06-21T12:55:00+08:00'))
+    const s = sunAt(new Date('2026-06-21T12:24:00+08:00'))
     assert.ok(Math.abs(s.azimuth - 180) < 5)
-    assert.ok(s.elevation > 83 && s.elevation < 84.5)
+    assert.ok(s.elevation > 75 && s.elevation < 76)
   })
 })
 

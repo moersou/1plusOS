@@ -5,7 +5,7 @@ import { god, iconFor, machineRecords, machineView, notice, paletteOpen, samarit
 import { soundOn } from '~/logics/sound-on'
 import { machineDay, uptime } from '~/logics/uptime'
 
-// The desk's own black strip (the theme's .bar): where you are, who you are to it, and the look (Chongqing's sky)
+// The desk's own black strip (the theme's .bar): where you are, who you are to it, and the look (SJZ's sky)
 defineProps<{ read?: number }>()
 const route = useRoute()
 const { no, cls, tag } = useVisitor()

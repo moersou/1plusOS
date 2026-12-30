@@ -1,7 +1,7 @@
 import { jstDay } from './jst'
 import { sky, skyMode } from './sky'
 
-/** the look follows the sun over Chongqing (sky.ts); setting it pins Paper or Screen */
+/** the look follows the sun over SJZ (sky.ts); setting it pins Paper or Screen */
 export const isDark = computed<boolean>({
   get: () => typeof window !== 'undefined' && sky.value.dark,
   set: (v) => {

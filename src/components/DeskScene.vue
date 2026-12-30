@@ -391,7 +391,7 @@ async function start() {
     (window as any).__desk = desk
 }
 
-// the light follows the sky over Chongqing: the dial, the minute, the pinned looks; closely while the dial's sun is held
+// the light follows the sky over SJZ: the dial, the minute, the pinned looks; closely while the dial's sun is held
 watch([sky, skyHeld], ([s, held]) => desk?.setSky(s, held))
 // the live sky turned dark or light with the page open: the desk crossfades into its other optics, the lamp on or off
 watch(crossing, c => c && desk?.fade(2000))
@@ -432,7 +432,7 @@ onUnmounted(() => {
       <slot />
     </div>
     <div class="skybar" role="group" aria-label="The sky over the desk">
-      <span class="sky-now"><b>Sky over Chongqing</b><span class="sky-sep"> · </span>{{ clock }}<span :class="{ 'sky-jst': replay }"> CST</span> · <span v-if="replay" class="sky-rp">{{ replay }}<span class="sky-jst"> · </span></span><span class="sky-ph" :class="{ 'sky-jst': replay }">{{ PHASE }}</span><i>{{ turn }}</i></span>
+      <span class="sky-now"><b>Sky over SJZ</b><span class="sky-sep"> · </span>{{ clock }}<span :class="{ 'sky-jst': replay }"> CST</span> · <span v-if="replay" class="sky-rp">{{ replay }}<span class="sky-jst"> · </span></span><span class="sky-ph" :class="{ 'sky-jst': replay }">{{ PHASE }}</span><i>{{ turn }}</i></span>
       <span class="steps">
         <button class="btn" aria-label="15 minutes earlier" @click="stepAt(-1)">◀</button>
         <button class="btn" aria-label="15 minutes later" @click="stepAt(1)">▶</button>

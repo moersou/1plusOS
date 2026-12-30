@@ -11,7 +11,7 @@ const n = computed(() => mounted.value
 
 <template>
   <button class="a anom" title="Your file" @click="openFile">
-    · Anomalies {{ n }}
+    Anomalies {{ n }}
   </button>
 </template>
 
@@ -28,6 +28,14 @@ const n = computed(() => mounted.value
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+.anom::before {
+  content: '· ';
+}
+@media (max-width: 480px) {
+  .anom::before {
+    content: none;
+  }
 }
 .anom:hover {
   color: var(--color-text);

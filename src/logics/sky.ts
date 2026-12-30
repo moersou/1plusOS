@@ -1,11 +1,13 @@
-// The site's light runs on the sun over Chongqing, wherever the visitor is: public astronomy, nothing about Neil.
+// The site's light runs on the sun over SJZ, wherever the visitor is: public astronomy, nothing about Neil.
 // Every choice is a time in Beijing (live = now, Paper = 15:30, Screen = 22:00, At = a time picked on the dial); the
 // look follows from the sun then: below -6° (civil twilight) the page is Screen. The desk takes the rest (angle,
 // colour, golden hour) from `sky`. index.html runs the same formula before paint, so keep the two in step.
 import { useLocalStorage } from '@vueuse/core'
 import { computed, ref, shallowRef, watch } from 'vue'
+import { beijingMidnight, DAY, jstOf, phaseOf, PINNED, sunAt, sunTimes } from './solar.js'
 
-export type Phase = 'night' | 'dawn' | 'day' | 'golden' | 'dusk'
+export { jstOf, phaseOf, PINNED, sunAt, sunTimes }
+export type Phase = ReturnType<typeof phaseOf>
 export type SkyMode = 'live' | 'paper' | 'screen' | 'at'
 export interface Sky {
   at: Date
@@ -17,81 +19,6 @@ export interface Sky {
   dark: boolean
   sunrise: string
   sunset: string
-}
-
-export const CHONGQING = { lat: 29.563, lon: 106.5516 }
-const OFFSET = 8 * 3600e3
-const DAY = 864e5
-const R = Math.PI / 180
-/** the looks' fixed times */
-export const PINNED = { paper: '15:30', screen: '22:00' } as const
-/** sunrise and sunset: the sun's upper edge on the horizon, refraction included */
-const RISE = -0.833
-
-/** NOAA's general solar position (fractional year): elevation and azimuth (from north, clockwise), in degrees */
-export function sunAt(date: Date, { lat, lon } = CHONGQING) {
-  const t = +date
-  const y = new Date(t).getUTCFullYear()
-  const doy = Math.floor((t - Date.UTC(y, 0, 1)) / DAY)
-  const h = (t % DAY) / 3600e3
-  const g = 2 * Math.PI / ((y % 4
-    ? 365
-    : 366)) * (doy + (h - 12) / 24)
-  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g))
-  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g)
-    + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g)
-  const ha = ((h * 60 + eq + 4 * lon) / 4 - 180) * R
-  const la = lat * R
-  const cz = Math.sin(la) * Math.sin(decl) + Math.cos(la) * Math.cos(decl) * Math.cos(ha)
-  const zen = Math.acos(Math.max(-1, Math.min(1, cz)))
-  const az = Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(la) - Math.tan(decl) * Math.cos(la)) / R + 180
-  return { elevation: 90 - zen / R, azimuth: (az + 360) % 360 }
-}
-
-export function phaseOf(elevation: number, rising: boolean): Phase {
-  if (elevation < -6)
-    return 'night'
-  if (elevation < 0)
-    return rising ? 'dawn' : 'dusk'
-  if (elevation < 6 && !rising)
-    return 'golden'
-  return 'day'
-}
-
-/** HH:MM in Beijing */
-export function jstOf(date: Date) {
-  return new Date(+date + OFFSET).toISOString().slice(11, 16)
-}
-/** Beijing's midnight on the day of `date`, as an instant */
-function beijingMidnight(date: Date) {
-  return Math.floor((+date + OFFSET) / DAY) * DAY - OFFSET
-}
-
-/** sunrise and sunset over Chongqing on the day it is in Beijing at `date`, as HH:MM CST */
-export function sunTimes(date: Date) {
-  const day = beijingMidnight(date)
-  const e = (t: number) => sunAt(new Date(t)).elevation - RISE
-  const out = { sunrise: '', sunset: '' }
-  const step = 15 * 6e4
-  for (let t = day; t < day + DAY; t += step) {
-    const a = e(t)
-    const b = e(t + step)
-    if ((a < 0) === (b < 0))
-      continue
-    let lo = t
-    let hi = t + step
-    while (hi - lo > 1000) {
-      const m = (lo + hi) / 2
-      if ((e(m) < 0) === (a < 0))
-        lo = m
-      else hi = m
-    }
-    // round to the nearest minute, as almanacs do
-    out[a < 0
-      ? 'sunrise'
-      : 'sunset'] = jstOf(new Date(Math.round(lo / 6e4) * 6e4))
-  }
-  return out
 }
 
 /** the instant a choice stands for: now, or the pinned or picked time on today's date in Beijing */
@@ -111,7 +38,7 @@ export function replayOf(mode: SkyMode, jst: string) {
     : `REPLAY ${jst}`
 }
 
-/** the next sunrise or sunset over Chongqing after `at`: which, at what time in Beijing, and how many minutes off */
+/** the next sunrise or sunset over SJZ after `at`: which, at what time in Beijing, and how many minutes off */
 export function nextTurn(at: Date) {
   const day = beijingMidnight(at)
   for (const d of [day, day + DAY]) {
@@ -147,7 +74,7 @@ export function skyOf(at: Date): Sky {
   }
 }
 
-/** the Jialing anchor of the map round the window (scripts/chongqing-map.ts's box): the overhead feed's id */
+/** the Jialing anchor of the map round the window (scripts/SJZ-map.ts's box): the overhead feed's id */
 export const FEED = { lat: 29.5696, lon: 106.5582 }
 /** 29.5696N 106.5582E */
 export function coordOf(lat: number, lon: number, dp = 4) {
@@ -159,7 +86,7 @@ export function coordOf(lat: number, lon: number, dp = 4) {
 }
 
 /**
- * The weather heyanpo passes for Asakusa (a WMO code, the cloud cover in %), as the map shows it: rain or snow over
+ * The weather for SJZ (a WMO code, the cloud cover in %), as the map shows it: rain or snow over
  * the feed, and the HUD's word. Nothing known, nothing shown
  */
 export function weatherOf(code: number | null | undefined, cloud?: number | null) {

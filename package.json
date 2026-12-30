@@ -24,6 +24,7 @@
     "d3-hierarchy": "catalog:frontend",
     "d3-shape": "catalog:frontend",
     "floating-vue": "catalog:frontend",
+    "lunar-typescript": "catalog:",
     "matter-attractors": "catalog:frontend",
     "matter-js": "catalog:frontend",
     "nprogress": "catalog:frontend",

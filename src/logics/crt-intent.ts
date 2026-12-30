@@ -1,6 +1,7 @@
 // What the CRT makes of plain words (crt.ts asks it before giving up on a line): no model and no server, a few patterns
 // in English and Chinese, then a search of the records. Also the YEAR and TOPIC knobs' tuning. Never names an employer
 import type { MachineRecord } from './machine'
+import { SITE_YEAR } from './site-year'
 
 export type Rec = Pick<MachineRecord, 'path' | 'title' | 'date' | 'no'>
 
@@ -15,7 +16,7 @@ export type Intent<R extends Rec = Rec>
     | { k: 'list', head: string, hits: R[], rest?: R[], first?: boolean, miss?: true, lead?: string }
 
 export const REFUSAL = 'NOT IN MY RECORDS.'
-export const WHERE = 'CHONGQING. CITY LEVEL ONLY.'
+export const WHERE = 'SJZ. CITY LEVEL ONLY.'
 
 // the topics the records are about, read off their titles and file names (the posts carry no tags of their own)
 const TOPICS: [string, RegExp][] = [
@@ -170,14 +171,13 @@ export function intent<R extends Rec>(q: string, records: R[], now = new Date().
     }
   }
   if (WHO.test(l)) {
-    const first = records.at(-1)?.date.slice(0, 4)
     return {
       k: 'say',
       lines: [
         'ADMIN    NEIL · CLASS ADMIN',
-        'CITY     CHONGQING',
-        `RECORDS  ${records.length}${first
-          ? ` SINCE ${first}`
+        'CITY     SJZ',
+        `RECORDS  ${records.length}${records.length
+          ? ` SINCE ${SITE_YEAR}`
           : ''}`,
       ],
     }

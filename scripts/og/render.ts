@@ -135,7 +135,7 @@ function lock(w: number, h: number, color: string, len = 22, width = 3) {
 
 // ---- the frame every card shares: the top strip (brand, place) and the window with its title strip ----
 const BRAND = svg(26, 26, `<path d="${corners(1.5, 1.5, 23, 23, 7)}" stroke="${C.sel}" stroke-width="3" fill="none"/><rect x="9" y="9" width="8" height="8" fill="${C.sel}"/>`)
-function frame(title: string, body: El, right = 'ADMIN · CHONGQING') {
+function frame(title: string, body: El, right = 'ADMIN · SJZ') {
   return h('div', {
     width: W,
     height: H,
@@ -460,7 +460,7 @@ function lost() {
     marginTop: 8,
   }, h('div', {
     ...mono(120, C.text, { letterSpacing: 6 }),
-  }, '404'), lock(360, 250, C.text, 34, 3)))), 'ADMIN · CHONGQING')
+  }, '404'), lock(360, 250, C.text, 34, 3)))), 'ADMIN · SJZ')
 }
 
 /** The card as a PNG */

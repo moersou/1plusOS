@@ -11,6 +11,7 @@ import { eggCmd, hear, heardToday } from './eggs-more'
 import { found, openFile } from './finds'
 import { isLocate, locate } from './locate'
 import { analysis, dirOf, god, iceNine, jst, PAGES, pFinish, pickNext, recordNo, samaritan, toggleMachineView } from './machine'
+import { SITE_YEAR } from './site-year'
 import { once } from './stale'
 
 export interface TermLine {
@@ -762,7 +763,7 @@ export function createTerminal(host: TermHost) {
       `CLASSIFICATION: ${cls.value}.`,
       '',
       'I KEEP EVERY RECORD NEIL WRITES.',
-      `${stats.total} SINCE ${stats.first}.`,
+      `${stats.total} SINCE ${SITE_YEAR}.`,
       ...stats.sinceWeekly != null
         ? [`THE LAST WEEKLY REVIEW WAS ${stats.sinceWeekly} DAYS AGO.`]
         : [],

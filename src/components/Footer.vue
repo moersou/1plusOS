@@ -2,6 +2,7 @@
 import { later } from '~/logics/later'
 import { iconFor } from '~/logics/machine'
 import { showFiles } from '~/logics/show'
+import { SITE_YEAR } from '~/logics/site-year'
 
 const LINKS = [
   ['Friends', '/friends'],
@@ -19,7 +20,7 @@ const WipeClock = later(() => import('./WipeClock.vue'))
       <p>Every record here is kept. That is how it remembers.</p>
       <p>
         <!-- the tally's place is held from the first paint (.fc), so its coming moves nothing, wrapped or not -->
-        <a class="a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · 2020–present © <span class="by">Neil</span> <span class="fc"><FindsCount /></span>
+        <a class="a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · {{ SITE_YEAR }}–present © <span class="by">Neil</span> <span class="fc"><FindsCount /></span>
       </p>
       <!-- it was wiped every night, so it printed itself out: /daily keeps one printout a day. The clock is last on its
            line, and its place is held from the first paint (.wc), so its coming and its width move nothing -->
@@ -33,7 +34,7 @@ const WipeClock = later(() => import('./WipeClock.vue'))
       </p>
       <p v-if="showFiles" class="credit">
         Person of Interest © Warner Bros. Television, Kilter Films, Bad Robot. Sounds used as homage.
-        <a class="a" href="https://github.com/pseudoyu/pseudoyuOS/blob/main/public/assets/show/SOURCES.md" target="_blank">Sources</a>
+        <a class="a" href="https://github.com/moersou/pseudoyuOS/blob/main/public/assets/show/SOURCES.md" target="_blank">Sources</a>
       </p>
     </div>
     <nav aria-label="More">
@@ -61,6 +62,12 @@ const WipeClock = later(() => import('./WipeClock.vue'))
 @media (pointer: coarse) {
   .foot .fc {
     min-height: var(--ctl-touch);
+    vertical-align: middle;
+  }
+}
+@media (max-width: 480px) {
+  .foot .fc {
+    display: block;
   }
 }
 .foot .wipe {

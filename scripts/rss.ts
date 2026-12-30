@@ -6,6 +6,7 @@ import { Feed } from 'feed'
 import fs from 'fs-extra'
 import matter from 'gray-matter'
 import MarkdownIt from 'markdown-it'
+import { SITE_YEAR } from '../src/logics/site-year'
 
 const DOMAIN = 'https://1plus.me'
 const AUTHOR = {
@@ -28,10 +29,10 @@ async function buildBlogRSS() {
 
   const options = {
     title: 'Neil',
-    description: 'Posts by Neil, indie developer & AI enthusiast in Chongqing. Since 2020.',
+    description: `Posts by Neil, indie developer & AI enthusiast in SJZ. Since ${SITE_YEAR}.`,
     id: 'https://1plus.me/',
     link: 'https://1plus.me/',
-    copyright: 'CC BY-NC-SA 4.0 2020 © Neil',
+    copyright: `CC BY-NC-SA 4.0 ${SITE_YEAR} © Neil`,
     feedLinks: {
       json: 'https://1plus.me/feed.json',
       atom: 'https://1plus.me/feed.atom',

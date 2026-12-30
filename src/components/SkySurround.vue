@@ -18,7 +18,7 @@ onMounted(() => (window.requestIdleCallback ?? setTimeout)(() => {
   import('~/logics/motion').then(m => m.start(router))
 }))
 
-// The weather over Asakusa, live (/api/now, never in the prerendered page): rain is interference on the feed, snow a
+// The weather over SJZ, live (/api/now, never in the prerendered page): rain is interference on the feed, snow a
 // rare small drift, and the HUD says which. The sky alone asks every ten minutes; everything stops while the tab is hidden
 const el = ref<HTMLElement>()
 const { now } = useNow(el, { slow: true })

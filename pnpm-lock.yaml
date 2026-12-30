@@ -259,6 +259,9 @@ catalogs:
     cheerio:
       specifier: ^1.2.0
       version: 1.2.0
+    lunar-typescript:
+      specifier: ^1.9.0
+      version: 1.9.0
     satori:
       specifier: ^0.12.1
       version: 0.12.2
@@ -468,6 +471,9 @@ importers:
       floating-vue:
         specifier: catalog:frontend
         version: 5.4.0(vue@3.5.44(typescript@6.0.3))
+      lunar-typescript:
+        specifier: 'catalog:'
+        version: 1.9.0
       matter-attractors:
         specifier: catalog:frontend
         version: 0.1.6
@@ -3611,6 +3617,9 @@ packages:
   lru-cache@11.5.3:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
+
+  lunar-typescript@1.9.0:
+    resolution: {integrity: sha512-HPQHjzeD5yz/Qwexfd2VOOYz96s2Rw+0WUIYpEnbGEg10qlI3qdZ1Wfr9s/2XHcbjJUrIIMcx5dMt3hwB32ZxQ==}
 
   magic-string-ast@1.0.3:
     resolution: {integrity: sha512-CvkkH1i81zl7mmb94DsRiFeG9V2fR2JeuK8yDgS8oiZSFa++wWLEgZ5ufEOyLHbvSbD1gTRKv9NdX69Rnvr9JA==}
@@ -7632,6 +7641,8 @@ snapshots:
       tslib: 2.8.1
 
   lru-cache@11.5.3: {}
+
+  lunar-typescript@1.9.0: {}
 
   magic-string-ast@1.0.3:
     dependencies:

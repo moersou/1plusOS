@@ -8,7 +8,7 @@ import { say } from '~/logics/machine'
 import { useNow } from '~/logics/now'
 
 // The Machine's view of its admin, live from Neil's computers (/api/now): at the desk or away, how many agents are at
-// work and of what kind (never on what), the three computers, the song on the line, and the sky over Chongqing.
+// work and of what kind (never on what), the three computers, the song on the line, and the sky over SJZ.
 // Every panel keeps its size from the first paint: nothing moves when the feed comes in, or when it never does
 const root = ref<HTMLElement>()
 const { now, down } = useNow(root)
@@ -206,20 +206,20 @@ const BARS = Array.from({ length: 18 }, (_, i) => ({ d: `${(0.42 + ((i * 7) % 5)
 
 const sky = computed(() => {
   const w = now.value?.weather
-  if (!w || w.temp == null)
+  if (!w)
     return null
-  const kind = w.kind ?? 'cloudy'
+  const kind = w.kind ?? 'unavailable'
   return {
-    temp: `${Math.round(w.temp)}°C`,
+    temp: w.temp == null
+      ? '—'
+      : `${Math.round(w.temp)}°C`,
     kind: kind === 'clear' && !w.day
       ? 'CLEAR NIGHT'
       : kind.toUpperCase(),
     glyph: kind === 'clear' && !w.day
       ? 'moon'
       : kind,
-    next: w.day
-      ? `SUNSET ${w.sunset ?? '—'}`
-      : `SUNRISE ${w.sunrise ?? '—'}`,
+    next: w.next,
   }
 })
 const day = computed(() => {
@@ -232,14 +232,6 @@ const day = computed(() => {
     ? { when: `NEXT ${next.from?.slice(5) ?? ''}`, en: next.en, url: next.url }
     : null
 })
-const leaves = computed(() => {
-  const l = now.value?.leaves
-  return l && {
-    trees: l.trees.filter(t => t.tree && t.turned).map(t => `${t.tree!.toUpperCase()} TURNED ${t.turned!.slice(5)}`),
-    by: l.by,
-    url: l.url,
-  }
-})
 </script>
 
 <template>
@@ -249,7 +241,7 @@ const leaves = computed(() => {
     </div>
     <h2>The admin, under watch</h2>
     <p class="lead">
-      At the desk or away, the agents at work, three computers, the song on the line and the sky over Chongqing.
+      At the desk or away, the agents at work, three computers, the song on the line and the sky over SJZ.
     </p>
     <div class="grid">
       <div class="win p admin">
@@ -270,7 +262,7 @@ const leaves = computed(() => {
             <dt>Screen</dt>
             <dd>{{ now.admin.screen == null ? '—' : now.admin.screen ? 'SCREEN ON' : 'SCREEN OFF' }}</dd>
             <dt>Class</dt>
-            <dd>ADMIN · CHONGQING</dd>
+            <dd>ADMIN · SJZ</dd>
           </dl>
           <div v-else class="wait">
             {{ wait }}
@@ -405,7 +397,7 @@ const leaves = computed(() => {
 
       <div class="win p sky">
         <div class="wbar">
-          <span>Chongqing</span><span class="grow" /><span class="meta">{{ sky ? 'BEIJING · CST' : '' }}</span>
+          <span>SJZ</span><span class="grow" /><span class="meta">{{ sky ? 'BEIJING · CST' : '' }}</span>
         </div>
         <div class="bd">
           <template v-if="sky">
@@ -434,11 +426,8 @@ const leaves = computed(() => {
                 <span class="k">{{ day.when }}</span>
                 <a v-if="day.url" :href="day.url" target="_blank" rel="noopener">{{ day.en }}</a><span v-else>{{ day.en }}</span>
               </li>
-              <li v-for="t in leaves?.trees" :key="t">
-                <span class="k">Leaves</span>{{ t }}
-              </li>
             </ul>
-            <a v-if="leaves?.trees.length && leaves.url" class="by" :href="leaves.url" target="_blank" rel="noopener">Source: {{ leaves.by ?? 'Japan Meteorological Agency' }}</a>
+            <a class="by" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather · Open-Meteo</a>
           </template>
           <div v-else class="wait">
             {{ wait }}
@@ -903,7 +892,7 @@ const leaves = computed(() => {
   text-underline-offset: 3px;
 }
 
-/* the sky over Chongqing */
+/* the sky over SJZ */
 .wx {
   display: flex;
   align-items: center;

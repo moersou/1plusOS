@@ -338,7 +338,7 @@ export const FINDS: Find[] = [
     id: 'night-crossing',
     name: 'NIGHT CROSSING',
     cat: 'TIME',
-    hint: ['THE LIGHT HERE FOLLOWS A REAL SKY.', 'BE HERE WHEN THE SUN SETS OR RISES OVER CHONGQING.'],
+    hint: ['THE LIGHT HERE FOLLOWS A REAL SKY.', 'BE HERE WHEN THE SUN SETS OR RISES OVER SJZ.'],
   },
   {
     id: 'on-this-day',

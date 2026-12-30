@@ -11,6 +11,7 @@ import { CAMS } from '~/logics/house'
 import { openAt } from '~/logics/locate'
 import { crtFocus, crtRun, dailyText, jst, machineRecords, onCrt, reducedMotion, terminalOpen, useDaily, useVisitor } from '~/logics/machine'
 import { firstBoot } from '~/logics/show'
+import { SITE_YEAR } from '~/logics/site-year'
 import { feedLive } from '~/logics/sky'
 import { buzz, sfx } from '~/logics/sound'
 import { dailyAt } from '../../api/daily/_shared'
@@ -421,7 +422,6 @@ onUnmounted(() => clearTimeout(blinkT))
 
 // ---- the set: its plate and sticker carry the live record count; POWER folds the picture to a line, then a dot ----
 const MODEL = `MM-${records.length}`
-const since = records.at(-1)?.date.slice(0, 10) ?? ''
 // the last of the phosphor once it is off: a dot in the middle of the dark tube, dying for a second
 const ember = ref(false)
 function fold() {
@@ -854,7 +854,7 @@ function swipeUp(e: PointerEvent) {
     <i class="vent l" aria-hidden="true" /><i class="vent r" aria-hidden="true" />
     <div class="head">
       <span class="id">
-        <span class="plate" :data-lock="`in service since ${since}`">MACHINE MONITOR <b>· {{ MODEL }}</b></span>
+        <span class="plate" :data-lock="`in service since ${SITE_YEAR}`">MACHINE MONITOR <b>· {{ MODEL }}</b></span>
         <span class="sticker">PROPERTY OF THE ADMIN · NO. {{ records.length }}</span>
       </span>
       <i class="slots" aria-hidden="true" />

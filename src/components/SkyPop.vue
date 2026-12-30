@@ -33,9 +33,9 @@ function onFocusOut(e: FocusEvent) {
 </script>
 
 <template>
-  <div ref="pop" class="win sky-pop" role="dialog" aria-label="The look: Chongqing's sky" @keydown="onKey" @focusout="onFocusOut">
+  <div ref="pop" class="win sky-pop" role="dialog" aria-label="The look: SJZ's sky" @keydown="onKey" @focusout="onFocusOut">
     <div class="wbar">
-      <span>Sky</span><span class="meta">Chongqing · 29.56N 106.55E</span>
+      <span>Sky</span><span class="meta">SJZ · 38.04N 114.51E</span>
     </div>
     <div class="body">
       <div class="seg" role="group" aria-label="Look">
