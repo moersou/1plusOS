@@ -33,6 +33,11 @@ const n = computed(() => mounted.value
   content: '· ';
 }
 @media (max-width: 480px) {
+  .anom {
+    font: var(--type-label);
+    color: var(--color-text);
+    text-decoration: underline;
+  }
   .anom::before {
     content: none;
   }

@@ -1,7 +1,7 @@
 import { Lunar } from 'lunar-typescript'
 import { DAY, jstOf, SJZ, sunTimes } from '../../src/logics/solar.js'
 
-export const forecast = `https://api.open-meteo.com/v1/forecast?latitude=${SJZ.lat}&longitude=${SJZ.lon}&current=temperature_2m,weather_code,cloud_cover&timezone=Asia%2FShanghai`
+export const forecast = `https://api.open-meteo.com/v1/forecast?latitude=${SJZ.lat}&longitude=${SJZ.lon}&current=temperature_2m,weather_code,cloud_cover&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&wind_speed_unit=ms&forecast_days=2&timezone=Asia%2FShanghai`
 
 const law = 'https://www.gov.cn/zhengce/zhengceku/202411/content_6986381.htm'
 const calendar = new Map<number, ReturnType<typeof yearDays>>()
@@ -90,6 +90,51 @@ function condition(code: number | null) {
   return code <= 1
     ? 'clear'
     : 'cloudy'
+}
+
+// Daily maximum 10 m wind speed, m/s to Beaufort.
+const limits = [
+  0.3,
+  1.6,
+  3.4,
+  5.5,
+  8,
+  10.8,
+  13.9,
+  17.2,
+  20.8,
+  24.5,
+  28.5,
+  32.7,
+]
+
+export function outlook(date: Date, daily: Record<string, unknown> | null) {
+  return [0, 1].map((offset) => {
+    const key = new Date(+date + offset * DAY + 8 * 3600e3).toISOString().slice(0, 10)
+    const i = Array.isArray(daily?.time)
+      ? daily.time.indexOf(key)
+      : -1
+    function read(field: string): number | null {
+      const values = daily?.[field]
+      const v = Array.isArray(values)
+        ? values[i]
+        : null
+      return Number.isFinite(v)
+        ? v
+        : null
+    }
+    const wind = read('wind_speed_10m_max')
+    return {
+      date: key,
+      kind: condition(read('weather_code')),
+      low: read('temperature_2m_min'),
+      high: read('temperature_2m_max'),
+      rain: read('precipitation_probability_max'),
+      bft: wind == null || wind < 0
+        ? null
+        : limits.filter(limit => wind >= limit).length,
+    }
+  })
 }
 
 export function localWeather(date: Date, temp: number | null, code: number | null, cloud: number | null) {

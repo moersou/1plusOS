@@ -1,4 +1,4 @@
-import { forecast, holidays, localWeather } from './_lib/sjz.js'
+import { forecast, holidays, localWeather, outlook } from './_lib/sjz.js'
 
 // Only device activity and music come from heyanpo.
 const SOURCE = 'https://heyanpo.com/api'
@@ -129,7 +129,7 @@ function playlist(v: unknown) {
   }
 }
 
-export function trim(home: Obj | null, records: Obj | null, at: number, current: Obj | null = null) {
+export function trim(home: Obj | null, records: Obj | null, at: number, current: Obj | null = null, daily: Obj | null = null) {
   const mini = obj(home?.mini)
   const peers = obj(home?.peers)
   const hosts = obj(home?.hosts)
@@ -171,6 +171,7 @@ export function trim(home: Obj | null, records: Obj | null, at: number, current:
         }
       : null,
     weather: localWeather(date, num(current?.temperature_2m), num(current?.weather_code), num(current?.cloud_cover)),
+    outlook: outlook(date, daily),
     days: holidays(date),
     playlists: records
       ? {
@@ -192,5 +193,5 @@ export async function GET(): Promise<Response> {
     get(forecast),
   ])
   const headers = { 'cache-control': CACHE }
-  return Response.json(trim(home, records, at, obj(meteo?.current)), { headers })
+  return Response.json(trim(home, records, at, obj(meteo?.current), obj(meteo?.daily)), { headers })
 }

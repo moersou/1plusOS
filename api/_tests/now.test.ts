@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 // eslint-disable-next-line test/no-import-node-test
 import { afterEach, describe, it, mock } from 'node:test'
-import { forecast, holidays, localWeather } from '../_lib/sjz.js'
+import { forecast, holidays, localWeather, outlook } from '../_lib/sjz.js'
 import { GET } from '../now.js'
 
 // heyanpo.com's two answers as they were on 12-06, each with fields pseudoyu.com must never pass on
@@ -166,6 +166,28 @@ function paths(v: unknown, at = ''): string[] {
 afterEach(() => mock.restoreAll())
 
 describe('GET /api/now', () => {
+  it('aligns forecasts with Beijing midnight and handles absent values', () => {
+    const [today, tomorrow] = outlook(new Date('2026-12-31T16:01Z'), {
+      time: ['2027-01-01', '2027-01-02'],
+      weather_code: [3, 0],
+      temperature_2m_min: [-4, -6],
+      temperature_2m_max: [4, 0],
+      precipitation_probability_max: [4, 0],
+      wind_speed_10m_max: [3.3, 3.4],
+    })
+    assert.deepEqual(today, {
+      date: '2027-01-01',
+      kind: 'cloudy',
+      low: -4,
+      high: 4,
+      rain: 4,
+      bft: 2,
+    })
+    assert.equal(tomorrow.bft, 3)
+    assert.equal(tomorrow.rain, 0)
+    assert.equal(tomorrow.high, 0)
+    assert.equal(outlook(new Date(), null)[0].low, null)
+  })
   it('uses Beijing midnight and includes lunar festivals and Qingming', () => {
     assert.equal(holidays(new Date('2026-12-31T16:00Z')).today[0].zh, '元旦')
     assert.equal(holidays(new Date('2027-02-05T04:00Z')).today[0].zh, '春节')
@@ -203,6 +225,15 @@ describe('GET /api/now', () => {
         `nodes.${n}`,
         ...['on', 'load', 'power', 'up'].map(f => `nodes.${n}.${f}`),
       ]),
+      'outlook',
+      ...[
+        'date',
+        'low',
+        'high',
+        'kind',
+        'rain',
+        'bft',
+      ].map(f => `outlook.[]${f}`),
       'weather',
       ...[
         'temp',

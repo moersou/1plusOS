@@ -18,10 +18,10 @@ const WipeClock = later(() => import('./WipeClock.vue'))
   <footer class="sect foot copyright">
     <div class="l">
       <p>Every record here is kept. That is how it remembers.</p>
-      <p>
-        <!-- the tally's place is held from the first paint (.fc), so its coming moves nothing, wrapped or not -->
-        <a class="a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · {{ SITE_YEAR }}–present © <span class="by">Neil</span> <span class="fc"><FindsCount /></span>
-      </p>
+      <div class="legal">
+        <p><a class="a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · {{ SITE_YEAR }}–present © <span class="by">Neil</span></p>
+        <span class="fc"><FindsCount /></span>
+      </div>
       <!-- it was wiped every night, so it printed itself out: /daily keeps one printout a day. The clock is last on its
            line, and its place is held from the first paint (.wc), so its coming and its width move nothing -->
       <p class="wipe">
@@ -65,10 +65,14 @@ const WipeClock = later(() => import('./WipeClock.vue'))
     vertical-align: middle;
   }
 }
-@media (max-width: 480px) {
-  .foot .fc {
-    display: block;
-  }
+.foot .legal {
+  margin-top: 8px;
+}
+.foot .legal p {
+  display: inline;
+}
+.foot .legal + .wipe {
+  margin-top: 8px;
 }
 .foot .wipe {
   font: var(--type-label);
@@ -84,6 +88,34 @@ const WipeClock = later(() => import('./WipeClock.vue'))
 }
 .foot .credit {
   font: var(--type-label);
+}
+@media (max-width: 480px) {
+  .foot .l {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .foot .legal {
+    display: contents;
+  }
+  .foot .legal p {
+    order: 3;
+  }
+  .foot .legal + .wipe {
+    order: 1;
+    margin-top: 4px;
+  }
+  .foot .fc {
+    order: 2;
+    align-self: flex-start;
+  }
+  .foot .credit {
+    order: 4;
+    margin-top: 0;
+  }
+  .foot .credit + .credit {
+    margin-top: 0;
+  }
 }
 .no-copyright ~ .copyright,
 main > :has(.no-copyright) ~ .copyright {

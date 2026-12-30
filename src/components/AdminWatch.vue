@@ -222,16 +222,20 @@ const sky = computed(() => {
     next: w.next,
   }
 })
-const day = computed(() => {
+const events = computed(() => {
   const d = now.value?.days
-  const today = d?.today[0]
-  if (today?.en)
-    return { when: 'TODAY', en: today.en, url: today.url }
-  const next = d?.next[0]
-  return next?.en
-    ? { when: `NEXT ${next.from?.slice(5) ?? ''}`, en: next.en, url: next.url }
-    : null
+  if (!d)
+    return []
+  return [
+    ...d.today.map(v => ({ ...v, when: 'TODAY' })),
+    ...d.next.map(v => ({ ...v, when: `NEXT ${v.from.slice(5)}` })),
+  ].slice(0, 2)
 })
+function rounded(value: number | null) {
+  return value == null
+    ? '—'
+    : Math.round(value)
+}
 </script>
 
 <template>
@@ -402,31 +406,27 @@ const day = computed(() => {
         <div class="bd">
           <template v-if="sky">
             <div class="wx">
-              <svg class="glyph big" viewBox="0 0 32 32" aria-hidden="true">
-                <template v-if="sky.glyph === 'clear'">
-                  <circle cx="16" cy="16" r="6" />
-                  <path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M25 7l-3 3M10 22l-3 3" />
-                </template>
-                <path v-else-if="sky.glyph === 'moon'" d="M20 5a11 11 0 1 0 7 17A9 9 0 0 1 20 5z" />
-                <template v-else>
-                  <path d="M9 21h15a5 5 0 0 0 0-10 7 7 0 0 0-13-1 5.5 5.5 0 0 0-2 11z" />
-                  <path v-if="sky.glyph === 'rain'" d="M11 24l-2 4M17 24l-2 4M23 24l-2 4" />
-                  <path v-else-if="sky.glyph === 'snow'" d="M11 25v1M17 27v1M23 25v1" />
-                  <path v-else-if="sky.glyph === 'storm'" d="M17 22l-3 5h4l-2 4" />
-                  <path v-else-if="sky.glyph === 'fog'" d="M6 25h20M9 28h14" />
-                </template>
-              </svg>
+              <SjzWeatherIcon class="big" :kind="sky.glyph" />
               <div>
                 <b class="tp">{{ sky.temp }}</b>
                 <span class="dt">{{ sky.kind }} · {{ sky.next }}</span>
               </div>
             </div>
-            <ul class="cal">
-              <li v-if="day">
-                <span class="k">{{ day.when }}</span>
-                <a v-if="day.url" :href="day.url" target="_blank" rel="noopener">{{ day.en }}</a><span v-else>{{ day.en }}</span>
-              </li>
-            </ul>
+            <div v-if="now?.outlook?.length" class="outlook">
+              <div v-for="(f, i) in now.outlook" :key="f.date" class="forecast" :title="f.date">
+                <b>{{ i ? 'TMRW' : 'TODAY' }}</b>
+                <span class="condition"><SjzWeatherIcon v-if="f.kind" :kind="f.kind" />{{ f.kind ?? '—' }}</span>
+                <strong>{{ rounded(f.low) }}° / {{ rounded(f.high) }}°</strong>
+                <span title="Maximum precipitation probability">Rain {{ rounded(f.rain) }}%</span>
+                <span title="Maximum wind force, Beaufort scale">Wind {{ f.bft ?? '—' }} Bft</span>
+              </div>
+            </div>
+            <!-- Both dates link to the same national holiday calendar. -->
+            <a v-if="events.length" class="cal" :href="events[0].url" target="_blank" rel="noopener">
+              <span v-for="day in events" :key="day.when + day.en" class="holiday">
+                <span class="k">{{ day.when }}</span><span class="festival">{{ day.en }}</span>
+              </span>
+            </a>
             <a class="by" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather · Open-Meteo</a>
           </template>
           <div v-else class="wait">
@@ -884,7 +884,7 @@ const day = computed(() => {
   color: var(--color-text-secondary);
 }
 .cap a,
-.cal a,
+.cal .festival,
 .by,
 .fine a {
   color: var(--color-link);
@@ -912,14 +912,80 @@ const day = computed(() => {
   font-size: 11px;
   color: var(--color-text-secondary);
 }
+.sky .bd {
+  container-type: inline-size;
+  height: auto;
+  min-height: 200px;
+  padding-block: 10px;
+}
+.sky .by {
+  position: static;
+  margin-top: 7px;
+}
+.outlook {
+  display: grid;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 7px 0;
+  border-block: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+.forecast {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(10px, 2.85cqw, 12px);
+  letter-spacing: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.forecast b {
+  color: var(--color-text-muted);
+  width: 5ch;
+}
+.forecast strong {
+  width: 10ch;
+  text-align: center;
+}
+.condition {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 10ch;
+}
+.condition .glyph {
+  width: 19px;
+  height: 18px;
+  stroke-width: 2;
+}
+.forecast span:nth-last-child(2) {
+  width: 9ch;
+}
+.forecast span:last-child {
+  width: 11ch;
+  text-align: right;
+}
+@container (max-width: 300px) {
+  .forecast {
+    display: grid;
+    grid-template-columns: 6ch 1fr auto;
+    row-gap: 1px;
+  }
+  .forecast span:nth-last-child(2) {
+    grid-column: 2;
+  }
+  .forecast strong {
+    width: auto;
+    text-align: right;
+  }
+}
 .cal {
-  margin: 12px 0 0;
+  margin: 6px 0 0;
   padding: 0;
-  list-style: none;
+  text-decoration: none;
   display: grid;
   gap: 4px;
 }
-.cal li {
+.cal .holiday {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1003,7 +1069,6 @@ const day = computed(() => {
 /* links in the readouts get a finger's height without moving the lines, on a touch screen of any width */
 @media (max-width: 720px), (pointer: coarse) {
   .cap a,
-  .cal a,
   .fine a {
     display: inline-block;
     padding: 13px 0;
@@ -1014,13 +1079,30 @@ const day = computed(() => {
     padding: 15px 0;
     margin: -15px 0;
   }
-  .cal li {
-    overflow: visible;
+  .sky .bd {
+    min-height: 0;
+    padding-block: 8px 0;
   }
-  /* one line or two, the source grows up to a finger's height and its text stays on the tile's foot */
-  .by {
+  .outlook {
+    gap: 3px;
+    padding-block: 5px;
+  }
+  .cal {
     min-height: 44px;
-    align-content: end;
+    margin-top: 4px;
+    gap: 0;
+    align-items: center;
+  }
+  .cal .holiday {
+    display: flex;
+    white-space: normal;
+  }
+  .sky .by {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-bottom: 8px;
+    margin-top: 0;
   }
 }
 </style>
