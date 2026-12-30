@@ -108,6 +108,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/posts/leave-the-lamp-on': RouteRecordInfo<
+      '/posts/leave-the-lamp-on',
+      '/posts/leave-the-lamp-on',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/posts/weekly_review_100': RouteRecordInfo<
       '/posts/weekly_review_100',
       '/posts/weekly_review_100',
@@ -1674,6 +1681,14 @@ declare module 'vue-router/auto-routes' {
     'pages/posts/index.md': {
       routes:
         | '/posts/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'pages/posts/leave-the-lamp-on.md': {
+      routes:
+        | '/posts/leave-the-lamp-on'
       views:
         | never
       pathParamNames:

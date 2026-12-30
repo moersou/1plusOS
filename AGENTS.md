@@ -1,6 +1,6 @@
 # 1plus.me
 
-The pseudoyuOS fork, 1plus.me: Neil's blog and archive, dressed as Person of Interest's Machine. Vue 3 and vite-ssg (a fork of antfu.me), deployed through Netlify's Git integration on `main`, with no Actions; `netlify/functions/api.ts` adapts the Vercel-style API routes because Netlify does not run `api/` functions itself. The Vercel config remains for Vercel deployments. The design is `docs/artideck/specs/2026-12-05-machine-redesign-design.md`; its two dated update sections at the top win over the rest of it.
+1plusOS (moersou/1plusOS), a fork of pseudoyuOS: Neil's blog and archive, dressed as Person of Interest's Machine. Vue 3 and vite-ssg (a fork of antfu.me), deployed through Netlify's Git integration on `main`, with no Actions; `netlify/functions/api.ts` adapts the Vercel-style API routes because Netlify does not run `api/` functions itself. The Vercel config remains for Vercel deployments. The design is `docs/artideck/specs/2026-12-05-machine-redesign-design.md`; its two dated update sections at the top win over the rest of it.
 
 ## Rules the code can't hold
 

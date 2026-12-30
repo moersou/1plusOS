@@ -2,7 +2,6 @@
 import { later } from '~/logics/later'
 import { analysis, machineRecords, recordNo, reducedMotion } from '~/logics/machine'
 import { useNow } from '~/logics/now'
-import { SITE_YEAR } from '~/logics/site-year'
 import photos from '../../photos/data'
 
 // out of the first script: the CRT comes as soon as the page is up, the rest once the page is idle, each in a box its
@@ -139,7 +138,7 @@ const OBJECTS = 5
           </button>
         </h1>
         <p class="lead nmv">
-          Writing here since {{ SITE_YEAR }}: posts, notes, a Daily feed and photos.
+          Posts, notes, a daily feed and photos.
         </p>
         <!-- its view: the hero is the file it keeps on the admin; nothing about work, the city and no closer. Hidden
              until M, so its portrait isn't fetched with the page -->

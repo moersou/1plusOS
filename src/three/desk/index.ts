@@ -41,6 +41,7 @@ export interface DeskOptions {
   sky: Pick<Sky, 'at'>
   /** the rewind: 0 to 1 while it runs, the time in Beijing it shows (HH:MM), and how dark the room is (0 to 1) */
   onRewind: (k: number, jst: string, dark: number) => void
+  initialLamp?: boolean
   /** the lamp was switched, and once at the start: whether it is on */
   onLamp?: (on: boolean) => void
 }
@@ -72,10 +73,8 @@ export function createDesk(canvas: HTMLCanvasElement, o: DeskOptions) {
   let dustUntil = 0
   // 0 by day, 1 at night: how much the moon has the room
   let dark = 0
-  // the lamp is on its own switch: it starts as the room was lit when the page came (on after dusk, as the poster), and
-  // from then on only a hand turns it, whatever the sky, the looks or the rewind do. It comes up and goes down softly
-  const startSun = sunAt(o.sky.at)
-  let lampOn = roomSun(startSun.elevation, startSun.azimuth).lamp > 0.5
+  // Only the visitor controls the lamp, independently of daylight and rewind.
+  let lampOn = o.initialLamp ?? true
   const lampK = spring(lampOn ? 1 : 0)
   const ctx: Ctx = {
     mats,

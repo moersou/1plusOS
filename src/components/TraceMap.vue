@@ -2,37 +2,27 @@
 import { asakusaDay } from '~/logics/eggs'
 import { jstDay } from '~/logics/machine'
 
-// Where Neil has lived, city level only, as the Machine would show it: each city a fix at its real latitude and
-// longitude on a graticule (the background map's own type), white brackets round each, one solid line through them in
-// the order lived, the last (now) in the theme's yellow, tagged ADMIN. Drawn on the page like the map, no case of its
-// own, so the monitor stays the one object in the hero. Decorative: the sentence beside it says the city in words, so it takes no keyboard focus
+// City-level route in travel order. Only the final fix is named in the strip.
 const STOPS = [
-  { code: 'SUQ', lat: 34.0, lon: 118.3 },
-  { code: 'HGH', lat: 30.3, lon: 120.2 },
-  { code: 'HKG', lat: 22.3, lon: 114.2 },
-  // the line leaves Beijing to the right, so its code goes on the left
-  {
-    code: 'BJS',
-    lat: 39.9,
-    lon: 116.4,
-    left: true,
-  },
-  { code: 'TYO', lat: 35.7, lon: 139.7 },
+  { code: 'WEH', lat: 37.5, lon: 122.1 },
+  { code: 'JJS', lat: 30.9, lon: 102.7 },
+  { code: 'CKG', lat: 29.6, lon: 106.6 },
+  { code: 'UCB', lat: 41.0, lon: 113.1 },
+  { code: 'SJZ', lat: 38.0, lon: 114.5 },
 ]
 const NOW = STOPS.length - 1
 // the window onto the map, in degrees: each axis linear, so a fix stands where the city is
-const W = 110
-const E = 142
-const S = 20
-const N = 42
+const W = 100
+const E = 127
+const S = 27
+const N = 43
 const x = (lon: number) => (lon - W) / (E - W) * 100
 const y = (lat: number) => (N - lat) / (N - S) * 100
-const MERIDIANS = [115, 120, 125, 130, 135, 140]
-const PARALLELS = [25, 30, 35, 40]
-const no = (i: number) => String(i + 1).padStart(2, '0')
+const MERIDIANS = [105, 110, 115, 120, 125]
+const PARALLELS = [30, 35, 40]
 const route = STOPS.map(s => `${x(s.lon)},${y(s.lat)}`).join(' ')
 
-// B4: on Sanja Matsuri's three days, paper lanterns hang over the TYO fix (the day is the browser's, not the build's)
+// B4: on Sanja Matsuri's three days, paper lanterns hang over the current fix (the day is the browser's, not the build's)
 const sanja = ref(false)
 onMounted(() => sanja.value = asakusaDay(jstDay()) === 'sanja')
 </script>
@@ -50,11 +40,10 @@ onMounted(() => sanja.value = asakusaDay(jstDay()) === 'sanja')
           <polyline :points="route" />
         </svg>
         <span
-          v-for="(s, i) in STOPS" :key="s.code" class="fx" :class="{ now: i === NOW, l: s.left }"
+          v-for="(s, i) in STOPS" :key="s.code" class="fx" :class="{ now: i === NOW }"
           :style="{ 'left': `${x(s.lon)}%`, 'top': `${y(s.lat)}%`, '--i': i }"
         >
           <i class="pin" />
-          <span class="cd"><em>{{ no(i) }}</em>{{ s.code }}</span>
           <span v-if="i === NOW" class="tag">ADMIN</span>
           <span v-if="i === NOW && sanja" class="lantern"><i /><i /><i /></span>
         </span>
@@ -159,8 +148,8 @@ polyline {
   stroke-linejoin: miter;
   vector-effect: non-scaling-stroke;
 }
-/* a fix: a square pin on the city, white brackets round it as the Machine boxes a face, its number and code to the
-   right; the last one yellow, its code on the left where the sea leaves room, ADMIN under it */
+/* a fix: a square pin on the city, white brackets around it,
+   the last one yellow with ADMIN under it */
 .fx {
   position: absolute;
   z-index: 1;
@@ -194,25 +183,6 @@ polyline {
   background-repeat: no-repeat;
   opacity: 0.55;
 }
-.cd {
-  position: absolute;
-  left: 13px;
-  top: -7px;
-  font: 600 10px/14px var(--font-mono);
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  color: var(--color-text-secondary);
-}
-.cd em {
-  margin-right: 3px;
-  font-style: normal;
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-.l .cd {
-  left: auto;
-  right: 13px;
-}
 .now {
   color: var(--color-sel);
 }
@@ -229,17 +199,6 @@ polyline {
     inset 0 0 0 1px var(--mark-key);
   opacity: 1;
 }
-.now .cd {
-  left: auto;
-  right: 15px;
-  padding: 0 4px;
-  color: var(--color-on-sel);
-  background: var(--color-sel);
-  box-shadow: inset 0 0 0 1px var(--mark-key);
-}
-.now .cd em {
-  color: inherit;
-}
 .tag {
   position: absolute;
   right: -10px;
@@ -250,7 +209,7 @@ polyline {
   color: var(--color-on-sel);
   background: var(--color-sel);
 }
-/* the sea between the coast and Beijing holds the readout */
+/* readout below the route */
 .last {
   position: absolute;
   left: 42%;
@@ -265,7 +224,7 @@ polyline {
   font-weight: 500;
   color: var(--color-text-muted);
 }
-/* Sanja's lanterns, strung over the TYO box */
+/* Sanja's lanterns, strung over the current box */
 .lantern {
   position: absolute;
   left: -9px;
