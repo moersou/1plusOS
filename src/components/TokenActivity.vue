@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import snapshot from '~/data/token-usage.json'
+import { computed, ref } from 'vue'
+import { devices, useTokenDays } from '~/logics/tokenDays'
 
-const devices = ['GB', 'Surface', 'mini'] as const
-const records: Partial<Record<typeof devices[number], { days: Record<string, number> }>> = snapshot.devices
-const dayMs = 86400000
-const localDay = (time: number) => Math.floor((time + 8 * 3600000) / dayMs)
-const end = ref(localDay(Date.parse(snapshot.updatedAt)))
-function refreshDay() {
-  end.value = localDay(Date.now())
-}
-onMounted(refreshDay)
-useIntervalFn(refreshDay, 30000)
+const bands = [
+  { min: 0, color: '#222222' },
+  { min: 1, color: '#42c96b' },
+  { min: 1e6, color: '#19c6b0' },
+  { min: 3e6, color: '#20bbed' },
+  { min: 5e6, color: '#368ff2' },
+  { min: 10e6, color: '#506ef2' },
+  { min: 15e6, color: '#6658ec' },
+  { min: 30e6, color: '#8049e5' },
+  { min: 60e6, color: '#903ad7' },
+  { min: 100e6, color: '#6924ae' },
+]
+const history = useTokenDays()
 const months = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 function format(n?: number) {
@@ -19,14 +22,12 @@ function format(n?: number) {
     ? '—'
     : compact.format(n)
 }
-const days = computed(() => Array.from({ length: 365 }, (_, i) => {
-  const date = new Date((end.value - 364 + i) * dayMs)
-  const key = date.toISOString().slice(0, 10)
-  const values = devices.map(name => records[name]?.days[key])
-  const total = values.reduce<number>((sum, n) => sum + (n ?? 0), 0)
-  const level = [1, 1e6, 5e6, 10e6, 30e6].filter(limit => total >= limit).length
-  return { key, values, total, level, date }
-}))
+const days = computed(() => history.value.map(day => ({
+  ...day,
+  color: bands.reduce((color, band) => day.total >= band.min
+    ? band.color
+    : color, bands[0].color),
+})))
 const offset = computed(() => (days.value[0].date.getUTCDay() + 6) % 7)
 const selected = ref(364)
 const current = computed(() => days.value[selected.value])
@@ -40,7 +41,7 @@ function move(step: number) {
   <div class="win activity">
     <div class="wbar">
       <span>Token activity</span><span class="grow" />
-      <a class="meta" href="https://chatgpt.com/u/neilzee" target="_blank" rel="noopener" title="Codex Profile · 2027-01-01">146.8M LIFETIME ↗</a>
+      <a class="meta" href="https://chatgpt.com/u/neilzee" target="_blank" rel="noopener" title="Codex Profile · 2027-01-01">LIFETIME ↗</a>
     </div>
     <div class="body">
       <div class="row range">
@@ -52,12 +53,12 @@ function move(step: number) {
       >
         <i v-for="n in offset" :key="n" />
         <i
-          v-for="(day, i) in days" :key="day.key" :class="{ active: selected === i }" :style="{ '--level': day.level }"
+          v-for="(day, i) in days" :key="day.key" :class="{ active: selected === i }" :style="{ backgroundColor: day.color }"
           :title="`${day.key} · ${day.total ? day.total.toLocaleString('en-US') : 'No data'}`" @pointerenter="selected = i" @click="selected = i"
         />
       </div>
       <div class="row legend">
-        LESS <i v-for="n in 6" :key="n" :style="{ '--level': n - 1 }" /> MORE
+        LESS <i v-for="band in bands" :key="band.min" :title="band.min ? `${format(band.min)}+ tokens` : 'No data'" :style="{ backgroundColor: band.color }" /> MORE
         <span>{{ month }} {{ current.key.slice(0, 4) }}</span>
       </div>
       <div class="row detail">
@@ -105,11 +106,11 @@ function move(step: number) {
   margin-top: 5px;
 }
 i[style] {
-  background: color-mix(in srgb, var(--color-text) calc(11% + var(--level) * 17%), transparent);
   cursor: crosshair;
 }
 .active {
   outline: 1px solid #f7da32;
+  box-shadow: inset 0 0 0 1px #111;
   z-index: 1;
 }
 :global(html.away) .active {

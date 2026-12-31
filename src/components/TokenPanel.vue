@@ -2,11 +2,13 @@
 import { computed, ref } from 'vue'
 import snapshot from '~/data/token-usage.json'
 
+import { devices as names, useTokenDays } from '~/logics/tokenDays'
+
 interface Device { updatedAt: string, days: Record<string, number> }
 interface Platform { date: string, totals: (number | null)[] }
 const devices: Partial<Record<string, Device>> = snapshot.devices
 const platform = snapshot.deepseek as Platform | null
-const names = ['GB', 'Surface', 'mini']
+const history = useTokenDays()
 const icons = [
   'M2 3H18V14H2ZM10 14V17M6 17H14',
   'M3 4H17V14H3ZM1 16H19',
@@ -15,17 +17,15 @@ const icons = [
 const period = ref(2)
 const localTime = (iso: string) => new Date(Date.parse(iso) + 28800000).toISOString().slice(0, 16).replace('T', ' ')
 const stamp = localTime(snapshot.updatedAt)
-// Each device's reporting window ends on its own last update.
-const readings = computed(() => names.map((name) => {
-  const record = devices[name]
-  if (!record)
-    return null
-  const end = localTime(record.updatedAt).slice(0, 10)
-  const start = new Date(Date.parse(end) - [0, 6, 29][period.value] * 86400000).toISOString().slice(0, 10)
-  return Object.entries(record.days).reduce((sum, [day, n]) => day >= start && day <= end
-    ? sum + n
-    : sum, 0)
-}))
+const readings = computed(() => {
+  const days = history.value.slice(-[1, 7, 30][period.value])
+  return names.map((_, i) => days.reduce<number | null>((sum, day) => {
+    const value = day.values[i]
+    return value == null
+      ? sum
+      : (sum ?? 0) + value
+  }, null))
+})
 const codex = computed(() => readings.value.every(n => n === null)
   ? null
   : readings.value.reduce<number>((s, n) => s + (n ?? 0), 0))
@@ -57,7 +57,7 @@ function exact(n: number | null) {
         <div :title="exact(total)" aria-live="polite">
           <small>TOTAL</small> <strong>{{ format(total) }}</strong>
         </div>
-        <div role="group" aria-label="Period ending at each source’s latest update">
+        <div role="group" aria-label="Codex period in UTC+8, DeepSeek period ending at latest snapshot">
           <button v-for="(label, i) in ['TODAY', '7D', '30D']" :key="label" type="button" :aria-pressed="period === i" @click="period = i">
             <span>{{ label }}</span>
           </button>
@@ -190,7 +190,7 @@ svg {
   background: #e8c526;
 }
 .reading + .reading i {
-  background: currentColor;
+  background: #20bbed;
 }
 .devices {
   position: relative;

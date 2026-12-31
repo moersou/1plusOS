@@ -21,9 +21,9 @@ const asOf = computed(() => now.value
   : '')
 
 const DOGS = [
-  { k: 'taishan', en: 'TAISHAN', zh: '泰山' },
   { k: 'heibao', en: 'HEIBAO', zh: '黑宝' },
   { k: 'qiuqiu', en: 'QIUQIU', zh: '球球' },
+  { k: 'taishan', en: 'TAISHAN', zh: '泰山' },
 ]
 const spotify = (kind: 'track' | 'playlist', id: string) => `https://open.spotify.com/${kind}/${id}`
 const likes = computed(() => now.value?.playlists?.likes ?? null)
