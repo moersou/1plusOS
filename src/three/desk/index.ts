@@ -74,7 +74,7 @@ export function createDesk(canvas: HTMLCanvasElement, o: DeskOptions) {
   // 0 by day, 1 at night: how much the moon has the room
   let dark = 0
   // Only the visitor controls the lamp, independently of daylight and rewind.
-  let lampOn = o.initialLamp ?? true
+  let lampOn = o.initialLamp ?? false
   const lampK = spring(lampOn ? 1 : 0)
   const ctx: Ctx = {
     mats,

@@ -2,7 +2,6 @@
 // Every choice is a time in Beijing (live = now, Paper = 15:30, Screen = 22:00, At = a time picked on the dial); the
 // look follows from the sun then: below -6° (civil twilight) the page is Screen. The desk takes the rest (angle,
 // colour, golden hour) from `sky`. index.html runs the same formula before paint, so keep the two in step.
-import { useLocalStorage } from '@vueuse/core'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { beijingMidnight, DAY, jstOf, phaseOf, PINNED, sunAt, sunTimes } from './solar.js'
 
@@ -134,23 +133,10 @@ export function feedLive() {
   feed.value++
 }
 
-// ---- the state: one choice, kept in the browser ----
-const KEY = 'poi-sky'
+// Manual looks last only for this page load.
 const browser = typeof window !== 'undefined'
-// the old Paper/Screen switch, read once: light → Paper, dark → Screen, auto → live
-if (browser && localStorage.getItem(KEY) == null) {
-  const old = localStorage.getItem('vueuse-color-scheme')
-  if (old) {
-    localStorage.setItem(KEY, old === 'light'
-      ? 'paper'
-      : old === 'dark'
-        ? 'screen'
-        : 'live')
-    localStorage.removeItem('vueuse-color-scheme')
-  }
-}
-export const skyMode = useLocalStorage<SkyMode>(KEY, 'live')
-export const skyAt = useLocalStorage(`${KEY}-at`, '12:00')
+export const skyMode = ref<SkyMode>('live')
+export const skyAt = ref('12:00')
 const now = shallowRef(new Date())
 export const sky = computed<Sky>(() => skyOf(timeFor(skyMode.value, skyAt.value, now.value)))
 /** the time in Beijing now, whatever the look: a clock never shows a pinned time */

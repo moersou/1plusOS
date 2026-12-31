@@ -174,9 +174,10 @@ describe('the sky in the room', () => {
   })
   it('morning is higher and paler, golden hour amber, then the moon, navy, the lamp switched on, and at night full', () => {
     const am = at('10:00')
-    const pm = at('17:00')
-    const gold = at('17:40')
-    const dusk = at('18:10')
+    // SJZ on December 6: sunset near 17:00, civil dusk near 17:32.
+    const pm = at('15:50')
+    const gold = at('16:50')
+    const dusk = at('17:20')
     const night = at('23:00')
     assert.ok(am.dir[1] > pm.dir[1], 'higher')
     assert.ok(am.color[2] > pm.color[2] && pm.color[2] > gold.color[2], 'warmer as it sinks')

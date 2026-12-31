@@ -79,10 +79,8 @@ const coarse = ref(false)
 const labels = reactive<Record<string, string>>({})
 const mk = ref<{ id: string, x: number, y: number, w: number, h: number } | null>(null)
 // the lamp, on its own switch (the desk tells which way it is): its button says so, and its line which way a press goes
-const savedLamp = useLocalStorage('machine.desk-lamp', true, { listenToStorageChanges: false })
 const lampOn = ref<boolean | null>(null)
 function onLamp(on: boolean) {
-  savedLamp.value = on
   lampOn.value = on
   labels.lamp = on
     ? 'LAMP ON · FLIP IT OFF'
@@ -362,7 +360,6 @@ async function start() {
       onMark(m) {
         mk.value = m
       },
-      initialLamp: savedLamp.value,
       onLamp,
       onGlow(g) {
         glows.value = g

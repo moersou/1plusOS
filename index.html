@@ -13,19 +13,14 @@
     <title>1PLUS</title>
     <script>
       // before paint, as src/logics/sky.ts does (same NOAA formula; keep the two in step): the sun over SJZ at the
-      // chosen Beijing time. Its elevation is --sun, the sky's colour; below -6 degrees the look is Screen
+      // current Beijing time. Its elevation is --sun, the sky's colour; below -6 degrees the look is Screen
       ;(function () {
         try {
-          var o = localStorage.getItem('vueuse-color-scheme')
-          var m = localStorage.getItem('poi-sky') || (o === 'light' ? 'paper' : o === 'dark' ? 'screen' : 'live')
-          var at = m === 'paper' ? '15:30' : m === 'screen' ? '22:00' : localStorage.getItem('poi-sky-at') || '12:00'
           var M = Math,
             C = M.cos,
             S = M.sin,
             D = 864e5,
-            J = 288e5,
-            now = Date.now()
-          var t = m === 'live' ? now : M.floor((now + J) / D) * D - J + (at.slice(0, 2) * 60 + +at.slice(3, 5)) * 6e4
+            t = Date.now()
           var y = new Date(t).getUTCFullYear(),
             h = (t % D) / 36e5,
             R = M.PI / 180,
