@@ -1,3 +1,7 @@
+<script lang="ts">
+// Survive client-side navigation, but start dark on a fresh page load.
+</script>
+
 <script setup lang="ts">
 import type { Desk, DeskId, Reading } from '~/three/desk'
 import { lowPower, watchBattery } from '~/logics/battery'
@@ -10,6 +14,8 @@ import { clock, crossing, LOOKS, nextTurn, replay, sky, skyHeld, skyMode, stepAt
 import { ringMuted, ringTone, sfx } from '~/logics/sound'
 import { deskMode } from '~/three/desk/quality'
 import photos from '../../photos/data'
+
+let deskLampOn = false
 
 // what lies over the picture once the desk runs: its chunk is fetched with the scene's
 const overlay = () => import('./DeskOverlay.vue')
@@ -79,8 +85,9 @@ const coarse = ref(false)
 const labels = reactive<Record<string, string>>({})
 const mk = ref<{ id: string, x: number, y: number, w: number, h: number } | null>(null)
 // the lamp, on its own switch (the desk tells which way it is): its button says so, and its line which way a press goes
-const lampOn = ref<boolean | null>(null)
+const lampOn = ref(deskLampOn)
 function onLamp(on: boolean) {
+  deskLampOn = on
   lampOn.value = on
   labels.lamp = on
     ? 'LAMP ON · FLIP IT OFF'
@@ -360,6 +367,7 @@ async function start() {
       onMark(m) {
         mk.value = m
       },
+      initialLamp: deskLampOn,
       onLamp,
       onGlow(g) {
         glows.value = g
@@ -443,7 +451,7 @@ onUnmounted(() => {
       </span>
     </div>
     <div class="stage" :style="{ '--night': night.toFixed(2) }">
-      <i v-if="!gone" class="poster" aria-hidden="true" />
+      <i v-if="!gone" class="poster" :class="{ lit: lampOn }" aria-hidden="true" />
       <canvas v-if="mode && mode !== 'none'" ref="canvas" aria-hidden="true" />
       <div class="film" aria-hidden="true">
         <i class="grain" /><i class="leak" />
@@ -464,11 +472,11 @@ onUnmounted(() => {
             <i>{{ String(i + 1).padStart(2, '0') }}</i>Terminal
           </button>
           <button
-            v-else class="btn sm" :data-id="id" :aria-pressed="id === 'lamp' && lampOn !== null ? lampOn : undefined"
+            v-else class="btn sm" :data-id="id" :aria-pressed="id === 'lamp' ? lampOn : undefined"
             @focus="desk?.focus(id)" @blur="desk?.focus(null)" @click="desk?.activate(id)"
           >
             <img :src="`/icons/machine/${ITEMS[id].icon}.svg`" alt="" width="16" height="16">
-            <i>{{ String(i + 1).padStart(2, '0') }}</i>{{ ITEMS[id].label }}<b v-if="id === 'lamp' && lampOn !== null" class="lamp-st">{{ lampOn ? 'ON' : 'OFF' }}</b>
+            <i>{{ String(i + 1).padStart(2, '0') }}</i>{{ ITEMS[id].label }}<b v-if="id === 'lamp'" class="lamp-st">{{ lampOn ? 'ON' : 'OFF' }}</b>
           </button>
         </li>
         <!-- beside the phone, unnumbered: line 4's ring muted (it rings unless pressed) -->
@@ -529,11 +537,17 @@ html.desk3d .dom {
 .poster {
   position: absolute;
   inset: 0;
-  background: #14110e url('/desk/day-wide.webp?v=2') center / cover no-repeat;
+  background: #14110e url('/desk/day-wide.webp?v=3') center / cover no-repeat;
 }
 html.dark .poster {
   background-color: #0a0f1c;
-  background-image: url('/desk/night-wide.webp?v=2');
+  background-image: url('/desk/night-wide.webp?v=3');
+}
+.poster.lit {
+  background-image: url('/desk/day-wide-on.webp?v=3');
+}
+html.dark .poster.lit {
+  background-image: url('/desk/night-wide-on.webp?v=3');
 }
 canvas {
   position: relative;
@@ -728,10 +742,16 @@ html.desk3d .keys,
     aspect-ratio: 3 / 4;
   }
   .poster {
-    background-image: url('/desk/day-tall.webp?v=2');
+    background-image: url('/desk/day-tall.webp?v=3');
   }
   html.dark .poster {
-    background-image: url('/desk/night-tall.webp?v=2');
+    background-image: url('/desk/night-tall.webp?v=3');
+  }
+  .poster.lit {
+    background-image: url('/desk/day-tall-on.webp?v=3');
+  }
+  html.dark .poster.lit {
+    background-image: url('/desk/night-tall-on.webp?v=3');
   }
   /* every target in the bar a thumb's */
   .steps .btn {

@@ -1114,8 +1114,7 @@ function buildTapes(ctx: Ctx, o: Things): Thing {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The floor plan: heyanpo's plan on a sheet taped to the desk. A room lights up under the pointer; a click opens /house
-// at that room.
+// Select a room on the sheet without leaving the desk.
 function buildPlan(ctx: Ctx, o: Things): Thing {
   const { mats } = ctx
   const root = new Group()
@@ -1180,12 +1179,7 @@ function buildPlan(ctx: Ctx, o: Things): Thing {
     c.fillStyle = '#2a2722'
     c.font = `500 15px ${MONO}`
     const name = housePlan.rooms.find(r => r.id === lit)?.name
-    c.fillText(name
-      ? `${name} · ${o.tap ? 'TAP' : 'CLICK'} TO OPEN`
-      : `${o.tap ? 'TAP' : 'CLICK'} A ROOM`, 22, h - 26)
-    c.textAlign = 'right'
-    c.fillText('/HOUSE', w - 22, h - 26)
-    c.textAlign = 'left'
+    c.fillText(name ?? 'SELECT A ROOM', 22, h - 26)
     sheet.t.needsUpdate = true
     ctx.invalidate()
   }
@@ -1240,35 +1234,39 @@ function buildPlan(ctx: Ctx, o: Things): Thing {
     c.restore()
     return hit?.r
   }
-  let hoverRoom: string | null = null
+  let selected: string | null = null
+  function highlight(id: string | null) {
+    if (lit !== id) {
+      lit = id
+      paint()
+    }
+    o.label('plan', paths.find(({ r }) => r.id === id)?.r.name ?? 'SELECT A ROOM')
+  }
+  function nextRoom() {
+    const i = paths.findIndex(({ r }) => r.id === selected)
+    selected = paths[i + 1]?.r.id ?? null
+    highlight(selected)
+  }
   return {
     id: 'plan',
     root,
     lift,
     step: () => false,
     over(p, pt) {
-      const r = p && pt
-        ? roomAt(pt)
-        : undefined
-      const id = r?.id ?? null
-      if (id !== lit) {
-        lit = id
-        hoverRoom = id
-        paint()
-      }
-      o.label('plan', r
-        ? `${r.name} · OPEN IN /HOUSE`
-        : `${o.tap ? 'TAP' : 'CLICK'} A ROOM`)
+      highlight(p && pt
+        ? roomAt(pt)?.id ?? selected
+        : selected)
     },
     click(h) {
-      const r = roomAt(h.point)
-      o.go(r
-        ? `/house?room=${r.id}`
-        : '/house')
+      const room = roomAt(h.point)
+      if (!room)
+        return nextRoom()
+      selected = selected === room.id
+        ? null
+        : room.id
+      highlight(selected)
     },
-    activate: () => o.go(hoverRoom
-      ? `/house?room=${hoverRoom}`
-      : '/house'),
+    activate: nextRoom,
   }
 }
 

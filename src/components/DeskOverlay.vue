@@ -301,14 +301,6 @@ watch(() => props.reading?.kind, (k) => {
       </RouterLink>
       <span v-else class="bc-dial" aria-hidden="true" />
     </div>
-    <div class="tbl">
-      <RouterLink class="tr" to="/chat#约个时间聊聊天">
-        <span>Chat</span><span class="u">10 min · free</span>
-      </RouterLink>
-      <RouterLink class="tr" to="/chat#预约咨询">
-        <span>Consulting</span><span class="u">40 min</span>
-      </RouterLink>
-    </div>
   </div>
 
   <template v-if="reading">
@@ -694,9 +686,6 @@ watch(() => props.reading?.kind, (k) => {
   left: 16px;
   bottom: 16px;
   width: 260px;
-}
-.call .tr {
-  grid-template-columns: minmax(0, 1fr) auto;
 }
 /* the book code on the line's display: three rows of fixed height, so the call box keeps its size while it is read */
 .bc {

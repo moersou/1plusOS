@@ -170,7 +170,7 @@ const OBJECTS = 5
       </div>
       <h2>OBJECTS ON THE ADMIN'S DESK · {{ OBJECTS }}</h2>
       <p class="lead">
-        Feed the printer, pick up line 4, walk the house, shuffle the prints, play a tape, switch on the lamp.
+        Feed the printer, pick up line 4, explore the floor plan, shuffle the prints, play a tape, switch on the lamp.
       </p>
       <DeskScene>
         <div class="bays">
@@ -185,20 +185,18 @@ const OBJECTS = 5
           </div>
           <div class="bay phone">
             <div class="obj">
-              <PhoneBooth />
+              <PhoneBooth listed />
             </div>
-            <RouterLink class="plate" to="/chat" data-lock="/chat">
-              Chat <i>pick up line 4</i>
-            </RouterLink>
+            <span class="plate">Line 4 <i>pick up</i></span>
             <span class="an mv-only">Line 4 · rings when you go quiet here</span>
           </div>
           <div class="bay">
             <div class="obj bp-w">
               <HouseBlueprint />
             </div>
-            <RouterLink class="plate" to="/house" data-lock="/house">
+            <span class="plate">
               House <i><span class="fine">click</span><span class="tap">tap</span> a room</i>
-            </RouterLink>
+            </span>
             <span class="an mv-only">6 cameras · walks on request</span>
           </div>
           <div class="bay">
