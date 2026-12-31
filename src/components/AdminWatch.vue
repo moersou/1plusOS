@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { catFile } from '~/logics/assets'
+import { dogFile } from '~/logics/assets'
 import { found } from '~/logics/finds'
 import { say } from '~/logics/machine'
 import { useNow } from '~/logics/now'
+import TokenActivity from './TokenActivity.vue'
 import TokenPanel from './TokenPanel.vue'
 
 // The Machine's view of its admin, live from Neil's computers (/api/now): at the desk or away, how many agents are at
-// work and of what kind (never on what), the three computers, the song on the line, and the sky over SJZ.
+// work and of what kind (never on what), Codex activity, the song on the line, and the sky over SJZ.
 // Every panel keeps its size from the first paint: nothing moves when the feed comes in, or when it never does
 const root = ref<HTMLElement>()
 const { now, down } = useNow(root)
@@ -19,58 +20,11 @@ const asOf = computed(() => now.value
   ? `AS OF ${jst(now.value.at - 300)} CST`
   : '')
 
-const CATS = [
-  {
-    k: 'nienie',
-    en: 'NIENIE',
-    zh: '捏捏',
-    w: 25,
-    h: 15,
-  },
-  {
-    k: 'fanfan',
-    en: 'FANFAN',
-    zh: '饭饭',
-    w: 28,
-    h: 14,
-  },
-  {
-    k: 'tuantuan',
-    en: 'TUANTUAN',
-    zh: '团团',
-    w: 27,
-    h: 16,
-  },
+const DOGS = [
+  { k: 'taishan', en: 'TAISHAN', zh: '泰山' },
+  { k: 'heibao', en: 'HEIBAO', zh: '黑宝' },
+  { k: 'qiuqiu', en: 'QIUQIU', zh: '球球' },
 ]
-const NODES = [
-  ['mini', 'MINI', 'box'],
-  ['mbp', 'MBP', 'lap'],
-  ['arch', 'ARCH', 'lap'],
-] as const
-const nodes = computed(() => {
-  const n = now.value?.nodes
-  return n && NODES.map(([key, name, glyph]) => {
-    const { on, load, power, up } = n[key]
-    // `up` is in hours: days once it has been a day
-    const info = on
-      ? [
-          load?.toUpperCase(),
-          power === 'battery'
-            ? 'BATTERY'
-            : power?.toUpperCase(),
-          up == null
-            ? ''
-            : up < 24
-              ? `UP ${up}H`
-              : `UP ${Math.floor(up / 24)}D`,
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : ''
-    return { name, glyph, on, info: info || '—' }
-  })
-})
-
 const spotify = (kind: 'track' | 'playlist', id: string) => `https://open.spotify.com/${kind}/${id}`
 const likes = computed(() => now.value?.playlists?.likes ?? null)
 const lake = computed(() => now.value?.playlists?.lake ?? null)
@@ -124,7 +78,7 @@ function rounded(value: number | null) {
     </div>
     <h2>The admin, under watch</h2>
     <p class="lead">
-      At the desk or away, token usage, three computers, the song on the line and the sky over SJZ.
+      At the desk or away, token usage, Codex activity, the song on the line and the sky over SJZ.
     </p>
     <div class="grid">
       <div class="win p admin">
@@ -154,47 +108,20 @@ function rounded(value: number | null) {
       </div>
 
       <TokenPanel>
-        <div class="cats">
-          <span class="ch"><span>CATS · KEEP THE HOUSE</span><b>03</b></span>
+        <div class="dogs">
+          <span class="ch"><span>DOGS · KEEP THE HOUSE</span><b>03</b></span>
           <ul>
-            <!-- each can be questioned, as an asset is: the Machine files the house's cats as it filed Bear -->
-            <li v-for="(c, i) in CATS" :key="c.k">
-              <button type="button" class="cat" :data-lock="`${c.en} ${c.zh}`" @click="say(catFile(c, i, CATS.length)); found('asset-file')">
-                <img loading="lazy" :src="`/assets/house/cat-${c.k}-loaf.png`" :alt="`${c.en} ${c.zh}, asleep`" :width="c.w * 2" :height="c.h * 2" decoding="async"><span>{{ c.zh }}</span>
+            <!-- each can be questioned, as an asset is: the Machine files the house's dogs as it filed Bear -->
+            <li v-for="(c, i) in DOGS" :key="c.k">
+              <button type="button" class="dog" :data-lock="`${c.en} ${c.zh}`" @click="say(dogFile(c, i, DOGS.length)); found('asset-file')">
+                <img loading="lazy" :src="`/assets/house/dog-${c.k}.png`" :alt="`${c.en} ${c.zh}`" width="56" height="30" decoding="async"><span>{{ c.zh }}</span>
               </button>
             </li>
           </ul>
         </div>
       </TokenPanel>
 
-      <div class="win p nodes">
-        <div class="wbar">
-          <span>Nodes</span><span class="grow" /><span class="meta">{{ nodes ? `${nodes.filter(n => n.on).length}/3 ONLINE` : '' }}</span>
-        </div>
-        <div class="bd">
-          <ul v-if="nodes" class="rows">
-            <li v-for="n in nodes" :key="n.name" class="node" :class="{ off: !n.on }">
-              <svg class="glyph" viewBox="0 0 32 22" aria-hidden="true">
-                <template v-if="n.glyph === 'box'">
-                  <rect x="2" y="7" width="28" height="10" />
-                  <path d="M4 17v2M28 17v2" />
-                  <rect x="5" y="11" width="2" height="2" class="led" />
-                </template>
-                <template v-else>
-                  <rect x="6" y="3" width="20" height="13" />
-                  <path d="M2 19h28M6 16l-4 3M26 16l4 3" />
-                </template>
-              </svg>
-              <b class="nm">{{ n.name }}</b>
-              <span class="st"><i class="lamp" :class="{ on: n.on }" />{{ n.on ? 'ONLINE' : n.on === false ? 'OFFLINE' : 'UNKNOWN' }}</span>
-              <span class="dt">{{ n.info }}</span>
-            </li>
-          </ul>
-          <div v-else class="wait">
-            {{ wait }}
-          </div>
-        </div>
-      </div>
+      <TokenActivity />
 
       <div class="win p audio">
         <div class="wbar">
@@ -379,7 +306,7 @@ function rounded(value: number | null) {
   font-weight: 600;
 }
 
-.cats {
+.dogs {
   letter-spacing: 0.06em;
   position: absolute;
   left: 14px;
@@ -388,19 +315,19 @@ function rounded(value: number | null) {
   padding-top: 8px;
   border-top: 1px dashed var(--edge-k);
 }
-.cats .ch {
+.dogs .ch {
   display: flex;
   font-size: 10px;
   line-height: 14px;
   letter-spacing: 0.08em;
   color: var(--color-text-secondary);
 }
-.cats .ch b {
+.dogs .ch b {
   margin-left: auto;
   font-weight: 600;
   color: var(--color-text);
 }
-.cats ul {
+.dogs ul {
   display: flex;
   gap: 8px;
   height: 31px;
@@ -408,14 +335,14 @@ function rounded(value: number | null) {
   padding: 0;
   list-style: none;
 }
-.cats li {
+.dogs li {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
   padding: 0;
 }
-.cat {
+.dog {
   position: relative;
   display: flex;
   min-width: 0;
@@ -431,88 +358,49 @@ function rounded(value: number | null) {
 }
 /* a finger's height, over the panel's foot, so the row does not grow */
 @media (pointer: coarse) {
-  .cat::after {
+  .dog::after {
     content: '';
     position: absolute;
     inset: -7px 0;
   }
 }
-.cats img {
+.dogs img {
   flex: none;
-  image-rendering: pixelated;
+  max-width: calc(100% - 28px);
+  height: auto;
+  transform-origin: center bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dog:hover img,
+  .dog:focus-visible img {
+    animation: dog-breathe 1.8s ease-in-out infinite;
+  }
+}
+@keyframes dog-breathe {
+  50% {
+    transform: scaleY(1.04);
+  }
 }
 @container (max-width: 330px) {
-  .cats {
+  .dogs {
     left: 10px;
     right: 10px;
   }
-  .cats ul {
+  .dogs ul {
     gap: 2px;
   }
-  .cats img {
+  .dogs img {
     max-width: 50%;
     height: auto;
   }
-  .cat {
+  .dog {
     width: 100%;
   }
 }
-.cats li span {
+.dogs li span {
   font-size: 11px;
   white-space: nowrap;
 }
-/* nodes: a glyph, a lamp, the load, the power, days up */
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-}
-.node {
-  height: 52px;
-  padding: 0 10px;
-  display: grid;
-  grid-template-columns: 32px 52px minmax(0, 1fr);
-  grid-template-rows: 18px 18px;
-  align-content: center;
-  column-gap: 12px;
-  background: var(--color-surface);
-  border: 1px solid;
-  border-color: var(--well-edge);
-  box-shadow: var(--well);
-}
-.node .glyph {
-  grid-row: span 2;
-  align-self: center;
-}
-.node .nm {
-  grid-row: span 2;
-  align-self: center;
-  font-weight: 600;
-}
-.node .dt {
-  color: var(--color-text-secondary);
-  font-size: 11px;
-}
-.node.off {
-  color: var(--color-text-muted);
-}
-.glyph {
-  width: 32px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-.glyph .led {
-  fill: var(--color-term-text);
-  stroke: none;
-}
-.node.off .glyph .led {
-  fill: var(--color-fill-strong);
-}
-
 /* audio: the line, our own level meter, the latest sleeves */
 .audio .bd {
   display: flex;

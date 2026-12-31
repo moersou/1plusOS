@@ -189,7 +189,7 @@ export function census(groups: number[], w: number, h: number, pitches: number[]
   return { pitch: p, per, shown }
 }
 
-/** A cat of the house, questioned: the Machine files it as it filed Bear, an asset of the team, and no threat */
-export function catFile(c: { en: string, zh: string }, i: number, of: number) {
-  return `ASSET ${i + 1} OF ${of} · CAT · ${c.en} ${c.zh} · KEEPS THE HOUSE · THREAT: NONE`
+/** A dog of the house, questioned: the Machine files it as it filed Bear, an asset of the team, and no threat */
+export function dogFile(c: { en: string, zh: string }, i: number, of: number) {
+  return `ASSET ${i + 1} OF ${of} · DOG · ${c.en} ${c.zh} · KEEPS THE HOUSE · THREAT: NONE`
 }

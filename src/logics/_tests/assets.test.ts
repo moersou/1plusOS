@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 // eslint-disable-next-line test/no-import-node-test
 import { describe, it } from 'node:test'
-import { catFile, census, counts, fake, mix, sheet, sheetH, step } from '../assets.js'
+import { census, counts, dogFile, fake, mix, sheet, sheetH, step } from '../assets.js'
 
 const DAY = '2026-12-06'
 
@@ -96,9 +96,9 @@ describe('assets', () => {
   })
 })
 
-describe('a cat, questioned', () => {
+describe('a dog, questioned', () => {
   it('gets its file as an asset of the house, never a threat', () => {
-    assert.equal(catFile({ en: 'NIENIE', zh: '捏捏' }, 0, 3), 'ASSET 1 OF 3 · CAT · NIENIE 捏捏 · KEEPS THE HOUSE · THREAT: NONE')
-    assert.equal(catFile({ en: 'TUANTUAN', zh: '团团' }, 2, 3), 'ASSET 3 OF 3 · CAT · TUANTUAN 团团 · KEEPS THE HOUSE · THREAT: NONE')
+    assert.equal(dogFile({ en: 'TAISHAN', zh: '泰山' }, 0, 3), 'ASSET 1 OF 3 · DOG · TAISHAN 泰山 · KEEPS THE HOUSE · THREAT: NONE')
+    assert.equal(dogFile({ en: 'QIUQIU', zh: '球球' }, 2, 3), 'ASSET 3 OF 3 · DOG · QIUQIU 球球 · KEEPS THE HOUSE · THREAT: NONE')
   })
 })

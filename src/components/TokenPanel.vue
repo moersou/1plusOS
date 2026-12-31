@@ -15,24 +15,21 @@ const icons = [
 const period = ref(2)
 const localTime = (iso: string) => new Date(Date.parse(iso) + 28800000).toISOString().slice(0, 16).replace('T', ' ')
 const stamp = localTime(snapshot.updatedAt)
-const end = stamp.slice(0, 10)
-const readings = computed(() => {
+// Each device's reporting window ends on its own last update.
+const readings = computed(() => names.map((name) => {
+  const record = devices[name]
+  if (!record)
+    return null
+  const end = localTime(record.updatedAt).slice(0, 10)
   const start = new Date(Date.parse(end) - [0, 6, 29][period.value] * 86400000).toISOString().slice(0, 10)
-  return names.map((name) => {
-    const record = devices[name]
-    if (!record || localTime(record.updatedAt).slice(0, 10) < start)
-      return null
-    return Object.entries(record.days).reduce((sum, [day, n]) => day >= start && day <= end
-      ? sum + n
-      : sum, 0)
-  })
-})
+  return Object.entries(record.days).reduce((sum, [day, n]) => day >= start && day <= end
+    ? sum + n
+    : sum, 0)
+}))
 const codex = computed(() => readings.value.every(n => n === null)
   ? null
   : readings.value.reduce<number>((s, n) => s + (n ?? 0), 0))
-const deepseek = computed(() => platform?.date === end
-  ? platform.totals[period.value] ?? null
-  : null)
+const deepseek = computed(() => platform?.totals[period.value] ?? null)
 const total = computed(() => codex.value === null && deepseek.value === null
   ? null
   : (codex.value ?? 0) + (deepseek.value ?? 0))
@@ -60,13 +57,13 @@ function exact(n: number | null) {
         <div :title="exact(total)" aria-live="polite">
           <small>TOTAL</small> <strong>{{ format(total) }}</strong>
         </div>
-        <div role="group" :aria-label="`Period ending ${end}`">
+        <div role="group" aria-label="Period ending at each source’s latest update">
           <button v-for="(label, i) in ['TODAY', '7D', '30D']" :key="label" type="button" :aria-pressed="period === i" @click="period = i">
             <span>{{ label }}</span>
           </button>
         </div>
       </div>
-      <div v-for="(value, i) in [deepseek, codex]" :key="i" class="reading" :title="exact(value)">
+      <div v-for="(value, i) in [deepseek, codex]" :key="i" class="reading" :title="i || !platform ? exact(value) : `${exact(value)} · ${platform.date}`">
         <b>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <template v-if="i === 0">
