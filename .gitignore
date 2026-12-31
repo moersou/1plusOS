@@ -15,3 +15,4 @@ drafts
 src/data/sponsors-circles.json
 .cache
 scripts/.machine-index-cache
+deepseek-usage.local.json

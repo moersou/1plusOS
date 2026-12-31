@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import type { Place } from '~/logics/assets'
-import type { Item } from '~/logics/assets-live'
-import { at, catFile, census, sheet, sheetH } from '~/logics/assets'
-import { pad, questioned, useAssets } from '~/logics/assets-live'
+import { catFile } from '~/logics/assets'
 import { found } from '~/logics/finds'
 import { say } from '~/logics/machine'
 import { useNow } from '~/logics/now'
+import TokenPanel from './TokenPanel.vue'
 
 // The Machine's view of its admin, live from Neil's computers (/api/now): at the desk or away, how many agents are at
 // work and of what kind (never on what), the three computers, the song on the line, and the sky over SJZ.
@@ -21,15 +19,6 @@ const asOf = computed(() => now.value
   ? `AS OF ${jst(now.value.at - 300)} CST`
   : '')
 
-// the assets get denser as they grow, in a field of fixed size: four big tiles, then eight in rows, then one row of
-// numbered chips per kind, then a census of one cell each. Every box is placed by transform, so a count that changes
-// never shifts the page
-const assetBd = ref<HTMLElement>()
-const { ready, list, n: assetsN, kinds, tally, seen: seenToday, idle } = useAssets(assetBd)
-const { width: fieldW } = useElementSize(assetBd)
-// the field, and under it the admin's three cats (58 px of the panel's 172)
-const FIELD_H = 86
-// lying down, as heyanpo draws them on the plan (2 cm a pixel), shown at twice that
 const CATS = [
   {
     k: 'nienie',
@@ -53,116 +42,6 @@ const CATS = [
     h: 16,
   },
 ]
-const board = computed(() => {
-  const W = fieldW.value
-  // the step follows the live count; a released box keeps its place while it fits, and gives it up when it does not
-  const live = list.value.filter(a => !a.gone)
-  if (live.length <= 8) {
-    const big = live.length <= 4
-    const items = list.value.length <= (big
-      ? 4
-      : 8)
-      ? list.value
-      : live
-    const rows = big
-      ? 2
-      : 4
-    const gap = big
-      ? 8
-      : 6
-    const w = (W - 12) / 2
-    const h = (FIELD_H - gap * (rows - 1)) / rows
-    const pos = (i: number): Place => ({
-      x: (i % 2) * (w + 12),
-      y: Math.floor(i / 2) * (h + gap),
-      w,
-      h,
-    })
-    return {
-      tier: big
-        ? 'tile'
-        : 'row',
-      line: tally.value,
-      place: new Map(items.map((a, i): [number, Place] => [
-        a.no,
-        pos(i),
-      ])),
-      labels: [],
-    }
-  }
-  const lw = 104
-  const groups = kinds.value.map(g => g.items.length)
-  const per = Math.floor((W - lw) / 27)
-  const chips = sheetH(groups, per, 20, 4, 14) <= FIELD_H
-  const c = chips
-    ? { pitch: 0, per, shown: groups }
-    : census(groups, W - lw, FIELD_H, [12, 10, 8, 6], 4, 14)
-  const { place, labels } = sheet(kinds.value, chips
-    ? {
-        lw,
-        per,
-        px: 27,
-        py: 20,
-        w: 25,
-        h: 16,
-        gap: 4,
-        min: 14,
-      }
-    : {
-        lw,
-        per: c.per,
-        px: c.pitch,
-        py: c.pitch,
-        w: c.pitch - 2,
-        h: c.pitch - 2,
-        gap: 4,
-        min: 14,
-        shown: c.shown,
-      })
-  return {
-    tier: chips
-      ? 'chip'
-      : 'cell',
-    line: `${chips
-      ? 'ROSTER'
-      : 'CENSUS'} · ${pad(seenToday.value)} SEEN TODAY`,
-    place,
-    labels: labels.map(l => ({ ...l, n: kinds.value.find(g => g.k === l.k)!.n })),
-  }
-})
-const drawn = computed(() => list.value.filter(a => board.value.place.has(a.no)))
-// the one running longest is the primary asset (5x02); the rest keep their numbers
-const primary = computed(() => list.value.filter(a => !a.gone).reduce<Item | undefined>((p, a) => !p || a.t < p.t || (a.t === p.t && a.no < p.no)
-  ? a
-  : p, undefined)?.no)
-function named(a: Item) {
-  return a.no === primary.value
-    ? 'PRIMARY ASSET'
-    : `ASSET ${pad(a.no)}`
-}
-// every 30 s, not every frame (vueuse's default scheduler is requestAnimationFrame)
-const clock = useTimestamp({
-  scheduler: cb => useIntervalFn(cb, 30_000),
-})
-function since(t: number) {
-  const m = Math.max(0, Math.floor((clock.value - t) / 60_000))
-  return m < 60
-    ? `T+${pad(m)}M`
-    : `T+${Math.floor(m / 60)}H${pad(m % 60)}M`
-}
-// a visitor who questions an asset gets its file, such as the Machine will give: the work stays classified
-function question(e: Event) {
-  const live = list.value.filter(a => !a.gone)
-  if (!live.length)
-    return
-  const hit = Number((e.target as HTMLElement).closest<HTMLElement>('[data-no]')?.dataset.no)
-  const i = live.findIndex(a => a.no === questioned.value)
-  const a = live.find(a => a.no === hit) ?? live[(i + 1) % live.length]
-  questioned.value = a.no
-  say(`${named(a)} · ${a.k.toUpperCase()} · ACQUIRED ${jst(a.t / 1000)} CST · ASSIGNMENT: CLASSIFIED`)
-  found('asset-file')
-}
-
 const NODES = [
   ['mini', 'MINI', 'box'],
   ['mbp', 'MBP', 'lap'],
@@ -245,7 +124,7 @@ function rounded(value: number | null) {
     </div>
     <h2>The admin, under watch</h2>
     <p class="lead">
-      At the desk or away, the agents at work, three computers, the song on the line and the sky over SJZ.
+      At the desk or away, token usage, three computers, the song on the line and the sky over SJZ.
     </p>
     <div class="grid">
       <div class="win p admin">
@@ -274,58 +153,19 @@ function rounded(value: number | null) {
         </div>
       </div>
 
-      <div class="win p assets">
-        <div class="wbar">
-          <span>Assets</span><span class="grow" /><span class="meta">{{ ready ? `${pad(assetsN)} ACTIVE` : '' }}</span>
+      <TokenPanel>
+        <div class="cats">
+          <span class="ch"><span>CATS · KEEP THE HOUSE</span><b>03</b></span>
+          <ul>
+            <!-- each can be questioned, as an asset is: the Machine files the house's cats as it filed Bear -->
+            <li v-for="(c, i) in CATS" :key="c.k">
+              <button type="button" class="cat" :data-lock="`${c.en} ${c.zh}`" @click="say(catFile(c, i, CATS.length)); found('asset-file')">
+                <img loading="lazy" :src="`/assets/house/cat-${c.k}-loaf.png`" :alt="`${c.en} ${c.zh}, asleep`" :width="c.w * 2" :height="c.h * 2" decoding="async"><span>{{ c.zh }}</span>
+              </button>
+            </li>
+          </ul>
         </div>
-        <div ref="assetBd" class="bd">
-          <template v-if="ready">
-            <template v-if="list.length">
-              <!-- where the boxes are too small to carry the name, the line says which one is primary -->
-              <div class="tally ell">
-                {{ board.line }}<template v-if="primary && (board.tier === 'chip' || board.tier === 'cell')">
-                  · PRIMARY {{ pad(primary) }}
-                </template>
-              </div>
-              <div class="afield" :class="`t-${board.tier}`" role="button" tabindex="0" aria-label="Question an asset" data-lock="question an asset" @click="question" @keydown.enter.space.prevent="question">
-                <span v-for="l in board.labels" :key="`${board.tier}${l.k}`" class="lab" :style="at(l)">
-                  <AssetMark :k="l.k" /><span class="ell">{{ l.k.toUpperCase() }}</span><b>{{ pad(l.n) }}</b><i v-if="l.more">+{{ l.more }}</i>
-                </span>
-                <span
-                  v-for="a in drawn" :key="`${board.tier}${a.no}`" :data-no="a.no" class="it" :class="{ fresh: a.fresh, gone: a.gone, q: questioned === a.no }"
-                  :style="at(board.place.get(a.no)!)" :title="board.tier === 'cell' || board.tier === 'chip' ? `${named(a)} · ${a.k.toUpperCase()}` : undefined"
-                >
-                  <template v-if="board.tier === 'tile'">
-                    <AssetMark :k="a.k" class="m" />
-                    <span class="tx"><b>{{ named(a) }}</b><span class="ell">{{ a.k.toUpperCase() }}</span><i>{{ a.gone ? 'RELEASED' : a.fresh ? 'ACQUIRED' : since(a.t) }}</i></span>
-                  </template>
-                  <template v-else-if="board.tier === 'row'">
-                    <AssetMark :k="a.k" class="m" /><b>{{ named(a) }}</b><span class="ell">{{ a.gone ? 'RELEASED' : a.k.toUpperCase() }}</span>
-                  </template>
-                  <template v-else-if="board.tier === 'chip'">{{ pad(a.no) }}</template>
-                </span>
-              </div>
-            </template>
-            <div v-else class="wait idle">
-              {{ idle }}
-            </div>
-          </template>
-          <div v-else class="wait">
-            {{ wait }}
-          </div>
-          <div class="cats">
-            <span class="ch"><span>CATS · KEEP THE HOUSE</span><b>03</b></span>
-            <ul>
-              <!-- each can be questioned, as an asset is: the Machine files the house's cats as it filed Bear -->
-              <li v-for="(c, i) in CATS" :key="c.k">
-                <button type="button" class="cat" :data-lock="`${c.en} ${c.zh}`" @click="say(catFile(c, i, CATS.length))">
-                  <img loading="lazy" :src="`/assets/house/cat-${c.k}-loaf.png`" :alt="`${c.en} ${c.zh}, asleep`" :width="c.w * 2" :height="c.h * 2" decoding="async"><span>{{ c.zh }}</span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      </TokenPanel>
 
       <div class="win p nodes">
         <div class="wbar">
@@ -436,7 +276,7 @@ function rounded(value: number | null) {
       </div>
     </div>
     <p class="fine">
-      Delayed 5 min · via <a href="https://heyanpo.com" target="_blank" rel="noopener">heyanpo.com</a> · counts only, never what they work on
+      Tokens as of the timestamp above · Other feeds delayed 5 min · via <a href="https://heyanpo.com" target="_blank" rel="noopener">heyanpo.com</a>
     </p>
   </section>
 </template>
@@ -475,12 +315,6 @@ function rounded(value: number | null) {
   height: 100%;
   color: var(--color-text-muted);
   border: 1px dashed var(--edge-lo);
-}
-.assets .wait {
-  height: calc(100% - 66px);
-}
-.wait.idle {
-  color: var(--color-text-secondary);
 }
 .lamp {
   display: inline-block;
@@ -545,24 +379,8 @@ function rounded(value: number | null) {
   font-weight: 600;
 }
 
-/* assets: a field of fixed size, every box in it placed by transform; a box that comes in locks on, one that goes
-   stays a moment, released */
-.tally {
-  height: 18px;
-  color: var(--color-text-secondary);
-}
-.afield {
-  position: relative;
-  height: 86px;
-  margin-top: 10px;
-  cursor: crosshair;
-}
-.afield:focus-visible {
-  outline-offset: -2px;
-  box-shadow: none;
-}
-/* the cats under the field, on its last 58 px, whatever the field shows */
 .cats {
+  letter-spacing: 0.06em;
   position: absolute;
   left: 14px;
   right: 14px;
@@ -623,150 +441,26 @@ function rounded(value: number | null) {
   flex: none;
   image-rendering: pixelated;
 }
+@container (max-width: 330px) {
+  .cats {
+    left: 10px;
+    right: 10px;
+  }
+  .cats ul {
+    gap: 2px;
+  }
+  .cats img {
+    max-width: 50%;
+    height: auto;
+  }
+  .cat {
+    width: 100%;
+  }
+}
 .cats li span {
   font-size: 11px;
   white-space: nowrap;
 }
-.lab,
-.it {
-  position: absolute;
-  left: 0;
-  top: 0;
-  box-sizing: border-box;
-  transition: transform 120ms ease;
-}
-.lab {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 10px;
-  line-height: 14px;
-  letter-spacing: 0.08em;
-  color: var(--color-text-secondary);
-}
-.lab .amark {
-  width: 12px;
-  height: 12px;
-  color: var(--color-text);
-}
-.lab b {
-  margin-left: auto;
-  font-weight: 600;
-  color: var(--color-text);
-}
-.lab i {
-  font-style: normal;
-  color: var(--color-text-muted);
-}
-/* every asset is a yellow box (it knows about the Machine); one just acquired has its box draw in once */
-.it.fresh {
-  animation: lock 120ms ease-out;
-}
-@keyframes lock {
-  from {
-    scale: 1.35;
-    opacity: 0;
-  }
-}
-.it.q {
-  outline: 2px solid var(--mark);
-  outline-offset: 1px;
-}
-.t-tile .it,
-.t-row .it {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.t-tile .it,
-.t-row .it,
-.t-chip .it {
-  --m: var(--mark);
-  --o: var(--mark-key);
-  background:
-    linear-gradient(var(--m), var(--m)) 1px 1px / 6px 2px,
-    linear-gradient(var(--m), var(--m)) 1px 1px / 2px 6px,
-    linear-gradient(var(--m), var(--m)) calc(100% - 1px) calc(100% - 1px) / 6px 2px,
-    linear-gradient(var(--m), var(--m)) calc(100% - 1px) calc(100% - 1px) / 2px 6px,
-    linear-gradient(var(--o), var(--o)) 0 0 / 8px 4px,
-    linear-gradient(var(--o), var(--o)) 0 0 / 4px 8px,
-    linear-gradient(var(--o), var(--o)) 100% 100% / 8px 4px,
-    linear-gradient(var(--o), var(--o)) 100% 100% / 4px 8px;
-  background-repeat: no-repeat;
-  box-shadow: inset 0 0 0 1px var(--edge-lo);
-}
-.t-tile .it {
-  gap: 12px;
-  padding: 0 12px;
-}
-.t-row .it {
-  gap: 6px;
-  padding: 0 8px;
-  font-size: 11px;
-}
-.it b {
-  font-weight: 600;
-}
-.t-tile .m {
-  width: 28px;
-  height: 28px;
-}
-.t-row .m {
-  width: 14px;
-  height: 14px;
-}
-.tx {
-  display: grid;
-  min-width: 0;
-  font-size: 11px;
-  line-height: 16px;
-}
-.tx span,
-.t-row .it span {
-  color: var(--color-text-secondary);
-}
-.tx i {
-  font: normal 10px/16px var(--font-mono);
-  color: var(--color-text-muted);
-}
-.it.gone {
-  --m: var(--edge-lo);
-  --o: transparent;
-  color: var(--color-text-muted);
-}
-.it.gone b {
-  text-decoration: line-through;
-}
-.it.gone .tx i,
-.t-row .it.gone span {
-  color: var(--color-text);
-}
-/* the word has to fit where the kind was */
-.t-row .it.gone span {
-  font-size: 10px;
-  letter-spacing: 0;
-}
-.t-chip .it {
-  font-size: 10px;
-  line-height: 16px;
-  text-align: center;
-}
-.t-chip .it.gone {
-  box-shadow: none;
-  border: 1px dashed var(--edge-lo);
-  line-height: 14px;
-  text-decoration: line-through;
-}
-.t-cell .it {
-  background: var(--mark);
-  box-shadow: inset 0 0 0 1px var(--mark-key);
-}
-.t-cell .it.gone {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--color-text-muted);
-}
-
 /* nodes: a glyph, a lamp, the load, the power, days up */
 .rows {
   margin: 0;
@@ -1022,13 +716,8 @@ function rounded(value: number | null) {
 
 @media (prefers-reduced-motion: reduce) {
   .ab.on,
-  .meter.on i,
-  .it.fresh {
+  .meter.on i {
     animation: none;
-  }
-  .lab,
-  .it {
-    transition: none;
   }
   .meter.on i {
     transform: scaleY(0.6);
@@ -1084,7 +773,7 @@ function rounded(value: number | null) {
     padding-block: 8px 0;
   }
   .outlook {
-    gap: 3px;
+    gap: 2px;
     padding-block: 5px;
   }
   .cal {
