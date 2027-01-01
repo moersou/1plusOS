@@ -15,10 +15,13 @@ const icons = [
   'M2 6H18V15H2ZM14 12H16',
 ]
 const period = ref(2)
+const spanDays = computed(() => [1, 7, 30][period.value])
 const localTime = (iso: string) => new Date(Date.parse(iso) + 28800000).toISOString().slice(0, 16).replace('T', ' ')
 const stamp = localTime(snapshot.updatedAt)
+const snapshotValue = computed(() => platform?.totals[period.value] ?? null)
+const endDate = computed(() => history.value.at(-1)!.key)
 const readings = computed(() => {
-  const days = history.value.slice(-[1, 7, 30][period.value])
+  const days = history.value.slice(-spanDays.value)
   return names.map((_, i) => days.reduce<number | null>((sum, day) => {
     const value = day.values[i]
     return value == null
@@ -30,13 +33,17 @@ const codex = computed(() => readings.value.every(n => n === null)
   ? null
   : readings.value.reduce<number>((s, n) => s + (n ?? 0), 0))
 const reporting = computed(() => readings.value.filter(n => n !== null).length)
-const snapshotValue = computed(() => platform?.totals[period.value] ?? null)
-// A platform snapshot contains rolling totals, so it cannot be shifted to another day.
-const excluded = computed(() => snapshotValue.value !== null && platform?.date !== history.value.at(-1)?.key)
-const deepseek = computed(() => excluded.value ? null : snapshotValue.value)
+const separate = computed(() => snapshotValue.value !== null && platform?.date !== endDate.value)
+// TODAY never includes a previous day. Rolling views retain the latest published snapshot.
+const deepseek = computed(() => period.value === 0 && separate.value
+  ? null
+  : snapshotValue.value)
+const meterScale = computed(() => (codex.value ?? 0) + (snapshotValue.value ?? 0) || 1)
 const summary = computed(() => {
   if (codex.value !== null && deepseek.value === null)
     return 'CODEX'
+  if (separate.value && period.value !== 0)
+    return 'LATEST'
   if (codex.value === null && deepseek.value !== null)
     return 'DEEPSEEK'
   return 'TOTAL'
@@ -44,6 +51,9 @@ const summary = computed(() => {
 const total = computed(() => codex.value === null && deepseek.value === null
   ? null
   : (codex.value ?? 0) + (deepseek.value ?? 0))
+const totalTitle = computed(() => separate.value && period.value !== 0
+  ? `${exact(total.value)} · Codex through ${endDate.value} · DeepSeek through ${platform?.date}`
+  : `${exact(total.value)} · ${endDate.value}`)
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 function format(n: number | null) {
   return n === null
@@ -65,10 +75,11 @@ function exact(n: number | null) {
     </div>
     <div class="token-body">
       <div class="summary">
-        <div :title="exact(total)" aria-live="polite">
+        <div :title="totalTitle" aria-live="polite">
           <small>{{ summary }}</small> <strong>{{ format(total) }}</strong>
+          <time v-if="historical" :datetime="endDate">· {{ endDate.slice(5) }}</time>
         </div>
-        <div role="group" aria-label="Period ending today (UTC+8)">
+        <div role="group" :aria-label="`Period ending ${endDate} (UTC+8)`">
           <button v-for="(label, i) in ['TODAY', '7D', '30D']" :key="label" type="button" :aria-pressed="period === i" @click="period = i">
             <span>{{ label }}</span>
           </button>
@@ -90,11 +101,11 @@ function exact(n: number | null) {
           {{ i ? 'CODEX' : 'DEEPSEEK' }}
           <small v-if="i" title="Devices with data in this period">{{ reporting }}/{{ names.length }}</small>
         </b>
-        <small v-if="!i && excluded" class="excluded" title="Snapshot excluded from this period">
-          EXCL · {{ platform?.date }}
-        </small>
-        <small v-else-if="value === null">PENDING</small>
-        <span v-else class="token-meter"><i :style="{ width: `${value / (total || 1) * 100}%` }" /></span>
+        <small v-if="value === null">PENDING</small>
+        <span v-else class="meter-line">
+          <span class="token-meter"><i :style="{ width: `${value / meterScale * 100}%` }" /></span>
+          <time v-if="separate" :datetime="i ? endDate : platform?.date">{{ (i ? endDate : platform?.date)?.slice(5) }}</time>
+        </span>
         <strong>{{ format(value) }}</strong>
       </div>
       <div class="devices">
@@ -181,9 +192,15 @@ button:hover span {
 .reading b {
   gap: 6px;
 }
-.excluded {
-  letter-spacing: 0;
-  line-height: 12px;
+.meter-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.token-body time {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
 }
 .reading strong {
   text-align: right;
@@ -199,6 +216,7 @@ svg {
   stroke-linejoin: round;
 }
 .token-meter {
+  flex: 1;
   height: 10px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   mask: repeating-linear-gradient(90deg, black 0 6px, transparent 6px 8px);

@@ -53,7 +53,7 @@ function move(step: number) {
       >
         <i v-for="n in offset" :key="n" />
         <i
-          v-for="(day, i) in days" :key="day.key" :class="{ active: selected === i }" :style="{ backgroundColor: day.color }"
+          v-for="(day, i) in days" :key="day.key" :class="{ active: selected === i, empty: !day.total }" :style="{ backgroundColor: day.total ? day.color : undefined }"
           :title="`${day.key} · ${day.total ? day.total.toLocaleString('en-US') : 'No data'}`" @pointerenter="selected = i" @click="selected = i"
         />
       </div>
@@ -84,6 +84,7 @@ function move(step: number) {
   letter-spacing: 0;
 }
 .body {
+  container-type: inline-size;
   padding: 12px 14px;
   height: 200px;
   font: 500 11px/18px var(--font-mono);
@@ -99,14 +100,27 @@ function move(step: number) {
   color: var(--color-text-secondary);
 }
 .heat {
+  --cell: min(8px, round(nearest, 1.51cqw, 1px));
   display: grid;
-  grid-template: repeat(7, 9px) / repeat(53, 1fr);
+  grid-template: repeat(7, var(--cell)) / repeat(53, var(--cell));
   grid-auto-flow: column;
-  gap: 1px;
+  justify-content: space-between;
+  align-content: center;
+  height: 68px;
+  row-gap: min(2px, 0.38cqw);
   margin-top: 5px;
 }
-i[style] {
+.heat i[title] {
   cursor: crosshair;
+}
+.empty {
+  box-shadow: inset 0 0 0 1px rgb(54 48 35 / 16%);
+}
+html.dark .empty:not(.active) {
+  box-shadow: inset 0 0 0 1px rgb(238 229 207 / 20%);
+}
+.empty.active {
+  box-shadow: inset 0 0 0 1px #574a15;
 }
 .active {
   outline: 1px solid #f7da32;
