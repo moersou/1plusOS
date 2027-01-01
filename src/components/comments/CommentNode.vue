@@ -4,7 +4,8 @@ import { adminIds, client, config, isAdmin, me } from '~/logics/comments-session
 import { failure, initials, pad, provider, stamp, voteRefusal } from '~/logics/comments-thread'
 import CommentForm from './CommentForm.vue'
 
-const { row, url, target = false, open = null } = defineProps<{
+const { row, url, rejected, target = false, open = null } = defineProps<{
+  rejected?: boolean
   row: Row
   url: string
   /** The record the address points to (#remark42__comment-<id>) */
@@ -16,6 +17,7 @@ const emit = defineEmits<{
   open: [kind: 'reply' | 'edit' | null]
   /** Something changed on the server: the log reads the thread again */
   changed: []
+  reviewed: [approved: boolean]
   identify: []
 }>()
 
@@ -66,6 +68,27 @@ async function vote(direction: 1 | -1) {
   }
   catch (error) {
     report('VOTE', error)
+  }
+}
+
+const reviewing = ref(false)
+async function moderate(approved: boolean) {
+  if (!isAdmin.value || !c.value.pendingApproval || reviewing.value)
+    return
+  reviewing.value = true
+  problem.value = undefined
+  try {
+    const result = await client.admin.moderate(c.value.id, url, c.value.text, approved)
+    if (result.id === c.value.id && result.approved === approved)
+      emit('reviewed', approved)
+    else
+      emit('changed')
+  }
+  catch (error) {
+    report(approved ? 'APPROVE' : 'REJECT', error)
+  }
+  finally {
+    reviewing.value = false
   }
 }
 
@@ -152,6 +175,18 @@ function sure(key: string, label: string) {
       </p>
       <!-- Remark42 renders the Markdown and cleans the HTML (bluemonday) before it stores it -->
       <div v-else class="txt" v-html="c.text" />
+      <div v-if="c.pendingApproval && !c.delete" class="review" role="status">
+        <template v-if="isAdmin">
+          <span>{{ rejected ? '已拒绝 · 仅本机标记' : '待审核' }}</span>
+          <button type="button" class="btn sm" :disabled="reviewing" @click="moderate(true)">
+            通过
+          </button>
+          <button v-if="!rejected" type="button" class="btn sm ghost" :disabled="reviewing" @click="moderate(false)">
+            拒绝
+          </button>
+        </template>
+        <span v-else>等待管理员审核，暂未公开</span>
+      </div>
       <div v-if="!c.delete" class="rr-acts">
         <button type="button" class="btn sm ghost" @click="emit('open', open === 'reply' ? null : 'reply')">
           REPLY
@@ -310,6 +345,18 @@ function sure(key: string, label: string) {
   font: 500 11px/20px var(--font-mono);
   letter-spacing: 0.06em;
   color: var(--color-text-muted);
+}
+.review {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.review .btn {
+  min-width: 44px;
+  min-height: 44px;
 }
 .rr-acts {
   display: flex;

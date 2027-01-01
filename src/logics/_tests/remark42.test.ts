@@ -43,6 +43,29 @@ describe('threadUrl', () => {
 })
 
 describe('createClient', () => {
+  it('moderates the reviewed text with the site, thread, session and decision', async () => {
+    for (const approved of [true, false]) {
+      const s = stub(() => json({ id: 'c/1', approved }))
+      const client = createClient({ host: HOST, site: '1plus.me', fetch: s.fetch })
+      const url = threadUrl('/posts/hello')
+      const text = '<p>test</p>'
+      const result = await client.admin.moderate('c/1', url, text, approved)
+      const [call] = s.apiCalls()
+      const endpoint = new URL(call.url)
+      assert.equal(endpoint.pathname, '/api/v1/admin/comment/c%2F1/approve')
+      assert.deepEqual(Object.fromEntries(endpoint.searchParams), {
+        site: '1plus.me',
+        url,
+        approved: String(Number(approved)),
+      })
+      assert.equal(call.init.method, 'PUT')
+      assert.equal(call.init.credentials, 'include')
+      assert.equal(header(call), 't1')
+      assert.deepEqual(JSON.parse(String(call.init.body)), { text })
+      assert.equal(result.approved, approved)
+    }
+  })
+
   it('asks /xsrf once and sends its token with every request, cookies included', async () => {
     const s = stub(() => json({ url: 'u', count: 3 }))
     const client = createClient({ host: HOST, site: '1plus.me', fetch: s.fetch })

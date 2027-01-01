@@ -27,6 +27,7 @@ export async function refreshMe() {
   me.value = await client.user().catch(() => null)
 }
 
+export const countRevision = ref(0)
 const counts = new Map<string, Promise<number>>()
 /** A thread's count, asked once per page load whoever shows it (the facts row, the reserved height) */
 export function countOf(url: string): Promise<number> {
@@ -39,4 +40,7 @@ export function countOf(url: string): Promise<number> {
   return count
 }
 /** A thread changed here (a post, a delete): the next ask goes to Remark42 */
-export const forgetCount = (url: string) => counts.delete(url)
+export function forgetCount(url: string) {
+  counts.delete(url)
+  countRevision.value++
+}

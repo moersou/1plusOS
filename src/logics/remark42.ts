@@ -26,6 +26,7 @@ export interface R42Comment {
   vote?: number
   time: string
   edit?: { time: string, summary: string }
+  pendingApproval?: boolean
   pin?: boolean
   delete?: boolean
 }
@@ -202,6 +203,11 @@ export function createClient({ host = HOST, site = SITE, fetch = (...args) => gl
     },
 
     admin: {
+      moderate: (id: string, url: string, text: string, approved: boolean) =>
+        send<{ id: string, approved: boolean }>('PUT', `/api/v1/admin/comment/${encodeURIComponent(id)}/approve`, {
+          url,
+          approved: approved ? 1 : 0,
+        }, { text }),
       pin: (id: string, url: string, on: boolean) =>
         send<unknown>('PUT', `/api/v1/admin/pin/${encodeURIComponent(id)}`, {
           url,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { R42Sort, R42Thread } from '~/logics/remark42'
+import type { R42Comment, R42Sort, R42Thread } from '~/logics/remark42'
 import { client, countOf, forgetCount, isAdmin, me, startSession } from '~/logics/comments-session'
 import { flatten, pad, stamp, subjects } from '~/logics/comments-thread'
 import { COMMENT_DOMAIN, HOST, SITE } from '~/logics/remark42'
@@ -31,11 +31,35 @@ const open = ref<{ id: string, kind: 'reply' | 'edit' }>()
 const signingIn = ref(false)
 
 const rows = computed(() => thread.value
-  ? flatten(thread.value.comments)
+  ? flatten(thread.value.comments).filter(({ comment }) =>
+      !comment.pendingApproval || isAdmin.value || comment.user.id === me.value?.id)
   : [])
 const pinned = computed(() => rows.value.filter(r => r.comment.pin && !r.comment.delete))
 const shown = computed(() => rows.value.filter(r => !r.comment.delete).length)
+// Remark42 keeps rejections on hold. Store only the reviewed revision on this browser.
+const rejected = useLocalStorage<string[]>('comments.rejected', [])
+const pendingOnly = ref(false)
+const pending = computed(() => rows.value.filter(({ comment: c }) =>
+  c.pendingApproval && !c.delete && !rejected.value.includes(reviewKey(c))))
+const visible = computed(() => isAdmin.value && pendingOnly.value
+  ? pending.value
+  : rows.value)
 const last = computed(() => thread.value?.info.last_time)
+
+function reviewKey(c: R42Comment) {
+  return [
+    me.value?.id,
+    url,
+    c.id,
+    c.edit?.time ?? c.time,
+  ].join('|')
+}
+function reviewed(key: string, approved: boolean) {
+  rejected.value = rejected.value.filter(k => k !== key)
+  if (!approved)
+    rejected.value.push(key)
+  changed()
+}
 const readOnly = computed(() => !!thread.value?.info.read_only)
 // the old embed's own page: still there when this log can't reach Remark42
 const fallback = computed(() => `${HOST}/web/iframe.html?${new URLSearchParams({ site_id: SITE, url })}`)
@@ -76,6 +100,7 @@ async function changed() {
 
 function reset() {
   asked++
+  pendingOnly.value = false
   thread.value = undefined
   status.value = 'idle'
   open.value = undefined
@@ -111,6 +136,12 @@ watch(() => url, () => {
     load(true)
 })
 watch(sort, () => load())
+// Drop the previous reader's thread before fetching with the new session.
+watch(() => me.value?.id, () => {
+  reset()
+  if (near.value || targetId.value)
+    load(true)
+})
 
 function toggle(id: string, kind: 'reply' | 'edit' | null) {
   open.value = kind
@@ -156,6 +187,9 @@ async function toggleReadOnly() {
     </div>
     <CommentForm v-else class="compose" :url="url" @done="changed" @identify="signingIn = true" />
     <div v-if="isAdmin && thread" class="admin">
+      <button type="button" class="btn sm" :aria-pressed="pendingOnly" @click="pendingOnly = !pendingOnly">
+        {{ pendingOnly ? '全部评论' : '待审核' }} · {{ pad(pendingOnly ? shown : pending.length) }}
+      </button>
       <button type="button" class="btn sm ghost" @click="toggleReadOnly">
         {{ readOnly ? 'REOPEN POST' : 'READ-ONLY POST' }}
       </button>
@@ -168,25 +202,30 @@ async function toggleReadOnly() {
       </div>
 
       <template v-if="status === 'ready'">
-        <div v-if="pinned.length" class="pinned">
+        <div v-if="pinned.length && !pendingOnly" class="pinned">
           <span class="lbl">PINNED</span>
           <a v-for="r in pinned" :key="r.comment.id" class="pin" :href="`#remark42__comment-${r.comment.id}`">
             R-{{ pad(r.n) }} · {{ r.comment.user.name }}
           </a>
         </div>
-        <p v-if="!rows.length" class="empty">
+        <p v-if="pendingOnly && !pending.length" class="empty" role="status">
+          暂无待审核评论
+        </p>
+        <p v-else-if="!rows.length" class="empty">
           <b>NO RECORDS</b>
           <span>这条线还没人用过 第一句留给你</span>
         </p>
         <CommentNode
-          v-for="r in rows"
+          v-for="r in visible"
           :key="r.comment.id"
           :row="r"
+          :rejected="isAdmin && rejected.includes(reviewKey(r.comment))"
           :url="url"
           :target="r.comment.id === targetId"
           :open="open?.id === r.comment.id ? open.kind : null"
           @open="kind => toggle(r.comment.id, kind)"
           @changed="changed"
+          @reviewed="approved => reviewed(reviewKey(r.comment), approved)"
           @identify="signingIn = true"
         />
       </template>
@@ -210,7 +249,7 @@ async function toggleReadOnly() {
     </div>
 
     <div v-if="status === 'ready'" class="mc-foot">
-      <span>END OF LOG · {{ pad(shown) }}/{{ pad(thread?.info.count ?? shown) }}</span>
+      <span>END OF LOG · {{ pad(pendingOnly ? pending.length : shown) }}/{{ pad(Math.max(shown, thread?.info.count ?? 0)) }}</span>
     </div>
 
     <SignIn v-if="signingIn" v-model="signingIn" />
@@ -284,7 +323,9 @@ async function toggleReadOnly() {
 }
 .admin {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   margin: -12px 0 8px;
 }
 .admin .btn {

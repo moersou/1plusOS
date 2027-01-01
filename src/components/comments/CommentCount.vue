@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { countOf } from '~/logics/comments-session'
+import { countOf, countRevision } from '~/logics/comments-session'
 import { pad } from '~/logics/comments-thread'
 
 const { url } = defineProps<{ url: string }>()
@@ -11,7 +11,10 @@ function ask() {
   countOf(url).then(n => count.value = pad(n), () => count.value = '--')
 }
 onMounted(ask)
-watch(() => url, ask)
+watch([
+  () => url,
+  countRevision,
+], ask)
 </script>
 
 <template>
