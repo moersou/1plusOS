@@ -1,8 +1,4 @@
 <script lang="ts">
-// Survive client-side navigation, but start dark on a fresh page load.
-</script>
-
-<script setup lang="ts">
 import type { Desk, DeskId, Reading } from '~/three/desk'
 import { lowPower, watchBattery } from '~/logics/battery'
 import { dialled } from '~/logics/bookcode'
@@ -15,8 +11,11 @@ import { ringMuted, ringTone, sfx } from '~/logics/sound'
 import { deskMode } from '~/three/desk/quality'
 import photos from '../../photos/data'
 
+// Survive client-side navigation, but start dark on a fresh page load.
 let deskLampOn = false
+</script>
 
+<script setup lang="ts">
 // what lies over the picture once the desk runs: its chunk is fetched with the scene's
 const overlay = () => import('./DeskOverlay.vue')
 const DeskOverlay = defineAsyncComponent(overlay)

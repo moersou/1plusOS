@@ -29,7 +29,18 @@ const readings = computed(() => {
 const codex = computed(() => readings.value.every(n => n === null)
   ? null
   : readings.value.reduce<number>((s, n) => s + (n ?? 0), 0))
-const deepseek = computed(() => platform?.totals[period.value] ?? null)
+const reporting = computed(() => readings.value.filter(n => n !== null).length)
+const snapshotValue = computed(() => platform?.totals[period.value] ?? null)
+// A platform snapshot contains rolling totals, so it cannot be shifted to another day.
+const excluded = computed(() => snapshotValue.value !== null && platform?.date !== history.value.at(-1)?.key)
+const deepseek = computed(() => excluded.value ? null : snapshotValue.value)
+const summary = computed(() => {
+  if (codex.value !== null && deepseek.value === null)
+    return 'CODEX'
+  if (codex.value === null && deepseek.value !== null)
+    return 'DEEPSEEK'
+  return 'TOTAL'
+})
 const total = computed(() => codex.value === null && deepseek.value === null
   ? null
   : (codex.value ?? 0) + (deepseek.value ?? 0))
@@ -55,15 +66,15 @@ function exact(n: number | null) {
     <div class="token-body">
       <div class="summary">
         <div :title="exact(total)" aria-live="polite">
-          <small>TOTAL</small> <strong>{{ format(total) }}</strong>
+          <small>{{ summary }}</small> <strong>{{ format(total) }}</strong>
         </div>
-        <div role="group" aria-label="Codex period in UTC+8, DeepSeek period ending at latest snapshot">
+        <div role="group" aria-label="Period ending today (UTC+8)">
           <button v-for="(label, i) in ['TODAY', '7D', '30D']" :key="label" type="button" :aria-pressed="period === i" @click="period = i">
             <span>{{ label }}</span>
           </button>
         </div>
       </div>
-      <div v-for="(value, i) in [deepseek, codex]" :key="i" class="reading" :title="i || !platform ? exact(value) : `${exact(value)} · ${platform.date}`">
+      <div v-for="(value, i) in [snapshotValue, codex]" :key="i" class="reading" :title="i || !platform ? exact(value) : `${exact(value)} · ${platform.date}`">
         <b>
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <template v-if="i === 0">
@@ -77,8 +88,12 @@ function exact(n: number | null) {
             </template>
           </svg>
           {{ i ? 'CODEX' : 'DEEPSEEK' }}
+          <small v-if="i" title="Devices with data in this period">{{ reporting }}/{{ names.length }}</small>
         </b>
-        <small v-if="value === null">PENDING</small>
+        <small v-if="!i && excluded" class="excluded" title="Snapshot excluded from this period">
+          EXCL · {{ platform?.date }}
+        </small>
+        <small v-else-if="value === null">PENDING</small>
         <span v-else class="token-meter"><i :style="{ width: `${value / (total || 1) * 100}%` }" /></span>
         <strong>{{ format(value) }}</strong>
       </div>
@@ -165,6 +180,10 @@ button:hover span {
 }
 .reading b {
   gap: 6px;
+}
+.excluded {
+  letter-spacing: 0;
+  line-height: 12px;
 }
 .reading strong {
   text-align: right;
