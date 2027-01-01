@@ -34,6 +34,7 @@ const bars = Array.from({ length: 18 }, (_, i) => ({
 }))
 
 const report = shallowRef<{ title: string, artist: string, state: 'playing' | 'paused', duration: number | null, position: number | null, remaining: number } | null>(null)
+const audioRefreshSeconds = 12
 const elapsed = ref(0)
 const visible = useDocumentVisibility()
 const reporting = computed(() => !!now.value?.reports && seen.value && visible.value === 'visible')
@@ -62,7 +63,7 @@ watch(reporting, (active, _, cleanup) => {
       // An older report still expires on its original deadline.
     }
     if (!disposed)
-      timer = setTimeout(poll, 12000)
+      timer = setTimeout(poll, audioRefreshSeconds * 1000)
   }
   void poll()
   const clock = setInterval(() => {
@@ -264,7 +265,7 @@ function rounded(value: number | null) {
       </div>
     </div>
     <p class="fine">
-      Tokens as of the timestamp above · Other feeds delayed 5 min · via <a href="https://heyanpo.com" target="_blank" rel="noopener">heyanpo.com</a>
+      Token usage as of the timestamp above · Audio feed refreshes every {{ audioRefreshSeconds }} sec
     </p>
   </section>
 </template>
@@ -598,8 +599,7 @@ function rounded(value: number | null) {
 }
 .cap span:not(.separator),
 .cal .festival,
-.by,
-.fine a {
+.by {
   color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -767,18 +767,7 @@ function rounded(value: number | null) {
     height: 272px;
   }
 }
-/* links in the readouts get a finger's height without moving the lines, on a touch screen of any width */
 @media (max-width: 720px), (pointer: coarse) {
-  .fine a {
-    display: inline-block;
-    padding: 13px 0;
-    margin: -13px 0;
-  }
-  /* the source line's type is smaller */
-  .fine a {
-    padding: 15px 0;
-    margin: -15px 0;
-  }
   .sky .bd {
     min-height: 0;
     padding-block: 8px 0;
