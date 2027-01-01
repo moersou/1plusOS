@@ -1,21 +1,17 @@
+import { applePlaylist } from './_lib/music.js'
 import { forecast, holidays, localWeather, outlook } from './_lib/sjz.js'
+import { enabled } from './playback.js'
 
-// Only device activity and music come from heyanpo.
+// Only device activity come from heyanpo.
 const SOURCE = 'https://heyanpo.com/api'
 const CACHE = 's-maxage=60, stale-while-revalidate=300'
 const TIMEOUT = 3000
 const KINDS = ['claude', 'codex', 'gemini', 'alma'] as const
-const TRACKS = 12
 
 type Obj = Record<string, unknown>
 function obj(v: unknown): Obj | null {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
     ? v as Obj
-    : null
-}
-function text(v: unknown, max = 120) {
-  return typeof v === 'string' && v.trim()
-    ? v.trim().slice(0, max)
     : null
 }
 function num(v: unknown) {
@@ -35,15 +31,6 @@ function lamp(v: unknown) {
       ? false
       : null
 }
-function list(v: unknown) {
-  return Array.isArray(v)
-    ? v.map(obj).filter(x => x !== null)
-    : []
-}
-// the playlists' sleeves only ever come from Spotify's image host
-const COVER = /^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/
-const SPOTIFY_ID = /^[A-Z0-9]{22}$/i
-
 async function get(url: string): Promise<Obj | null> {
   try {
     const response = await fetch(url, {
@@ -57,27 +44,6 @@ async function get(url: string): Promise<Obj | null> {
   catch {
     return null
   }
-}
-
-// heyanpo sends the song as "title · artist"
-function song(v: unknown) {
-  const o = obj(v)
-  if (o) {
-    const title = text(o.title)
-    return title
-      ? { title, artist: text(o.artist) ?? '' }
-      : null
-  }
-  const line = text(v)
-  if (!line)
-    return null
-  const cut = line.lastIndexOf(' · ')
-  return cut > 0
-    ? {
-        title: line.slice(0, cut),
-        artist: line.slice(cut + 3),
-      }
-    : { title: line, artist: '' }
 }
 
 function node(host: unknown, on: boolean | null) {
@@ -97,39 +63,7 @@ function node(host: unknown, on: boolean | null) {
   }
 }
 
-function playlist(v: unknown) {
-  const p = obj(v)
-  const id = text(p?.id)
-  if (!p || !id || !SPOTIFY_ID.test(id))
-    return null
-  const tracks = list(p.tracks).slice(0, TRACKS).flatMap((t) => {
-    const title = text(t.title)
-    if (!title)
-      return []
-    const tid = text(t.id)
-    const cover = text(t.cover, 200)
-    return [
-      {
-        title,
-        artist: text(t.artist) ?? '',
-        cover: cover && COVER.test(cover)
-          ? cover
-          : null,
-        id: tid && SPOTIFY_ID.test(tid)
-          ? tid
-          : null,
-      },
-    ]
-  })
-  return {
-    id,
-    name: text(p.name, 80) ?? '',
-    total: count(p.total) || tracks.length,
-    tracks,
-  }
-}
-
-export function trim(home: Obj | null, records: Obj | null, at: number, current: Obj | null = null, daily: Obj | null = null) {
+export function trim(home: Obj | null, playlist: Awaited<ReturnType<typeof applePlaylist>>, at: number, current: Obj | null = null, daily: Obj | null = null) {
   const mini = obj(home?.mini)
   const peers = obj(home?.peers)
   const hosts = obj(home?.hosts)
@@ -160,9 +94,8 @@ export function trim(home: Obj | null, records: Obj | null, at: number, current:
           ])) as Record<(typeof KINDS)[number], number>,
         }
       : null,
-    song: live
-      ? song(mini.song)
-      : null,
+    reports: enabled(),
+    song: null,
     nodes: home
       ? {
           mini: node(hosts?.mini, mini ? live : null),
@@ -173,12 +106,7 @@ export function trim(home: Obj | null, records: Obj | null, at: number, current:
     weather: localWeather(date, num(current?.temperature_2m), num(current?.weather_code), num(current?.cloud_cover)),
     outlook: outlook(date, daily),
     days: holidays(date),
-    playlists: records
-      ? {
-          likes: playlist(records.likes),
-          lake: playlist(records.lake),
-        }
-      : null,
+    playlist,
   }
 }
 
@@ -187,11 +115,11 @@ export type Now = ReturnType<typeof trim>
 /** GET /api/now  Neil's live state, one trimmed object; a source that fails leaves its parts null */
 export async function GET(): Promise<Response> {
   const at = Math.floor(Date.now() / 1000)
-  const [home, records, meteo] = await Promise.all([
+  const [home, playlist, meteo] = await Promise.all([
     get(`${SOURCE}/home`),
-    get(`${SOURCE}/records`),
+    applePlaylist(),
     get(forecast),
   ])
   const headers = { 'cache-control': CACHE }
-  return Response.json(trim(home, records, at, obj(meteo?.current), obj(meteo?.daily)), { headers })
+  return Response.json(trim(home, playlist, at, obj(meteo?.current), obj(meteo?.daily)), { headers })
 }

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
+import process from 'node:process'
 // eslint-disable-next-line test/no-import-node-test
-import { afterEach, describe, it, mock } from 'node:test'
+import { afterEach, beforeEach, describe, it, mock } from 'node:test'
 import { forecast, holidays, localWeather, outlook } from '../_lib/sjz.js'
 import { GET } from '../now.js'
 
-// heyanpo.com's two answers as they were on 12-06, each with fields pseudoyu.com must never pass on
 const home = {
   v: 1,
   at: 1796491928,
@@ -93,39 +93,17 @@ const home = {
   },
   indoor: { temp: 21 },
 }
-function sleeve(i: number) {
-  return {
-    title: `Song ${i}`,
-    artist: 'Someone',
-    cover: 'https://i.scdn.co/image/ab67616d00001e0221b1e09b108ad50b72b841c9',
-    id: '0b8eSsBka9epA2J0wnPMax',
-    added: 'x',
-  }
-}
 const records = {
-  v: 1,
-  at: 1796487755,
-  likes: {
-    id: '7ffVd2DmZcBjl5shw2ep7v',
-    name: 'Likes',
-    total: 111,
-    tracks: Array.from({ length: 30 }, (_, i) => sleeve(i)),
-    owner: 'yu',
-  },
-  lake: {
-    id: '6Hc8Ca4tZ3tNadmBA2sOVo',
-    name: 'Lake - The Soundtrack',
-    total: 15,
-    tracks: [
-      {
-        ...sleeve(0),
-        cover: 'https://evil.example/x.jpg',
-        id: 'nope',
-      },
-    ],
-  },
+  '@type': 'MusicPlaylist',
+  'name': 'Library',
+  'track': Array.from({ length: 30 }, (_, i) => ({
+    name: `Song ${i}`,
+    url: `https://music.apple.com/cn/song/test/${i}`,
+    audio: { thumbnailUrl: 'https://is1-ssl.mzstatic.com/image/thumb/test/1200x630bb.jpg' },
+  })),
 }
-
+const page = `<script type="application/ld+json">${JSON.stringify(records)}</script>`
+let sequence = 0
 function stubFetch(respond: (url: string, signal?: AbortSignal) => Promise<Response> | Response) {
   const calls: string[] = []
   mock.method(globalThis, 'fetch', async (input: string | URL, init?: RequestInit) => {
@@ -145,9 +123,9 @@ function both(url: string) {
       current: { temperature_2m: 3.4, weather_code: 0, cloud_cover: 4 },
     })
   }
-  return json(url.endsWith('/home')
-    ? home
-    : records)
+  return url.endsWith('/home')
+    ? json(home)
+    : new Response(page)
 }
 
 // every key in a value, at any depth, as dotted paths
@@ -163,7 +141,20 @@ function paths(v: unknown, at = ''): string[] {
   return []
 }
 
-afterEach(() => mock.restoreAll())
+const env = { ...process.env }
+beforeEach(() => {
+  process.env.APPLE_MUSIC_PLAYLIST_URL = `https://music.apple.com/cn/playlist/test/pl.test${++sequence}`
+  delete process.env.MUSIC_PUSH_TOKEN
+})
+afterEach(() => {
+  mock.restoreAll()
+  for (const key of ['APPLE_MUSIC_PLAYLIST_URL', 'MUSIC_PUSH_TOKEN']) {
+    if (env[key] === undefined)
+      delete process.env[key]
+    else
+      process.env[key] = env[key]
+  }
+})
 
 describe('GET /api/now', () => {
   it('aligns forecasts with Beijing midnight and handles absent values', () => {
@@ -197,10 +188,10 @@ describe('GET /api/now', () => {
     const night = localWeather(new Date('2026-06-21T14:00Z'), null, null, null)
     assert.match(night.next, /^SUNRISE /)
   })
-  it('asks both of heyanpo\'s public endpoints and caches the answer for a minute', async () => {
+  it('loads the public playlist separately from device activity', async () => {
     const calls = stubFetch(both)
     const response = await GET()
-    assert.deepEqual(calls.sort(), [forecast, 'https://heyanpo.com/api/home', 'https://heyanpo.com/api/records'])
+    assert.deepEqual(calls.sort(), [forecast, 'https://heyanpo.com/api/home', process.env.APPLE_MUSIC_PLAYLIST_URL].sort())
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('cache-control'), 's-maxage=60, stale-while-revalidate=300')
   })
@@ -250,12 +241,12 @@ describe('GET /api/now', () => {
       ...['en', 'zh', 'url'].map(f => `days.today.[]${f}`),
       'days.next',
       ...['en', 'zh', 'from', 'url'].map(f => `days.next.[]${f}`),
-      'playlists',
-      ...['likes', 'lake'].flatMap(p => [
-        `playlists.${p}`,
-        ...['id', 'name', 'total', 'tracks'].map(f => `playlists.${p}.${f}`),
-        ...['title', 'artist', 'cover', 'id'].map(f => `playlists.${p}.tracks.[]${f}`),
-      ]),
+      'reports',
+      'playlist',
+      'playlist.url',
+      'playlist.name',
+      'playlist.tracks',
+      ...['title', 'href', 'cover'].map(f => `playlist.tracks.[]${f}`),
     ])
     assert.deepEqual(paths(now).filter(p => !allowed.has(p)), [])
 
@@ -269,7 +260,8 @@ describe('GET /api/now', () => {
         alma: 1,
       },
     })
-    assert.deepEqual(now.song, { title: 'You Belong To The City', artist: 'Glenn Frey' })
+    assert.equal(now.song, null)
+    assert.equal(now.reports, false)
     assert.deepEqual(now.nodes.arch, {
       on: true,
       load: 'busy',
@@ -280,15 +272,24 @@ describe('GET /api/now', () => {
     assert.equal(now.weather.cloud, 4)
     assert.equal(now.days.next.length, 2)
     assert.ok(now.days.next.every((d: { url: string }) => d.url.startsWith('https://www.gov.cn/')))
-    assert.equal(now.playlists.likes.total, 111)
-    assert.equal(now.playlists.likes.tracks.length, 12)
-    // a sleeve from anywhere but Spotify's image host, or a malformed id, is not passed on
-    assert.deepEqual(now.playlists.lake.tracks[0], {
-      title: 'Song 0',
-      artist: 'Someone',
-      cover: null,
-      id: null,
-    })
+    assert.equal(now.playlist.tracks.length, 12)
+    assert.equal(now.playlist.tracks[11].href, 'https://music.apple.com/cn/song/test/11')
+    assert.equal(now.playlist.tracks[0].cover, 'https://is1-ssl.mzstatic.com/image/thumb/test/160x160bb.jpg')
+  })
+
+  it('enables web player polling without using the device feed song', async () => {
+    process.env.MUSIC_PUSH_TOKEN = 'x'.repeat(32)
+    stubFetch(both)
+    const now = await (await GET()).json()
+    assert.equal(now.reports, true)
+    assert.equal(now.song, null)
+  })
+
+  it('filters off-site song links and artwork', async () => {
+    stubFetch(() => new Response(page.replace('music.apple.com', 'evil.example').replaceAll('is1-ssl.mzstatic.com', 'evil.example')))
+    const { playlist } = await (await GET()).json()
+    assert.equal(playlist.tracks.length, 11)
+    assert.equal(playlist.tracks[0].cover, null)
   })
 
   it('says nothing the mini last said once it is away', async () => {
@@ -306,8 +307,8 @@ describe('GET /api/now', () => {
 
   it('leaves a source\'s parts null when it does not answer within 3 s', async () => {
     const t = Date.now()
-    stubFetch((url, signal) => url.endsWith('/records')
-      ? json(records)
+    stubFetch((url, signal) => url.startsWith('https://music.apple.com/')
+      ? new Response(page)
       : new Promise((_, reject) => {
           // AbortSignal.timeout alone does not keep the Node test runner alive.
           const timer = setTimeout(() => reject(new Error('missing abort')), 5000)
@@ -327,15 +328,15 @@ describe('GET /api/now', () => {
       'nodes',
     ])
       assert.equal(now[part], null, part)
-    assert.equal(now.playlists.likes.total, 111)
+    assert.equal(now.playlist.tracks.length, 12)
   })
 
   it('leaves a source\'s parts null when it answers with an error', async () => {
-    stubFetch(url => url.endsWith('/records')
+    stubFetch(url => url.startsWith('https://music.apple.com/')
       ? new Response('', { status: 503 })
       : json(home))
     const now = await (await GET()).json() as any
-    assert.equal(now.playlists, null)
+    assert.equal(now.playlist, null)
     assert.equal(now.agents.n, 7)
   })
 

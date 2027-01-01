@@ -42,10 +42,6 @@ const facts = computed(() => {
   const live: [string, string, string][] = []
   if (n?.agents && n.agents.n > 1)
     live.push(['running', 'one', `${n.agents.n} agents`])
-  if (n?.song?.title)
-    live.push(['playing', 'jazz', n.song.title])
-  if (n?.playlists?.likes?.total)
-    live.push(['keeping', 'a few', `${n.playlists.likes.total} songs`])
   return [
     ...FIXED,
     ...live.filter(f => f.join(' ').length <= longest),

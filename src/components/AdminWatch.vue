@@ -25,17 +25,72 @@ const DOGS = [
   { k: 'qiuqiu', en: 'QIUQIU', zh: '球球' },
   { k: 'taishan', en: 'TAISHAN', zh: '泰山' },
 ]
-const spotify = (kind: 'track' | 'playlist', id: string) => `https://open.spotify.com/${kind}/${id}`
-const likes = computed(() => now.value?.playlists?.likes ?? null)
-const lake = computed(() => now.value?.playlists?.lake ?? null)
-const sleeves = computed(() => likes.value?.tracks.slice(0, 8).map(t => ({
-  ...t,
-  href: t.id
-    ? spotify('track', t.id)
-    : spotify('playlist', likes.value!.id),
-})) ?? [])
-// the level meter is ours: a row of bars, nothing plays
-const BARS = Array.from({ length: 18 }, (_, i) => ({ d: `${(0.42 + ((i * 7) % 5) * 0.09).toFixed(2)}s`, o: `${-((i * 13) % 9) * 0.07}s` }))
+const playlist = computed(() => now.value?.playlist)
+
+const report = shallowRef<{ title: string, artist: string, state: 'playing' | 'paused', duration: number | null, position: number | null, remaining: number } | null>(null)
+const elapsed = ref(0)
+const visible = useDocumentVisibility()
+const reporting = computed(() => !!now.value?.reports && seen.value && visible.value === 'visible')
+watch(reporting, (active, _, cleanup) => {
+  if (!active)
+    return
+  let timer: ReturnType<typeof setTimeout>
+  let received = 0
+  let disposed = false
+  async function poll() {
+    try {
+      const response = await fetch('/api/playback', {
+        signal: AbortSignal.timeout(5000),
+        cache: 'no-store',
+      })
+      const state = response.ok
+        ? await response.json()
+        : null
+      if (!disposed && response.ok) {
+        received = performance.now()
+        elapsed.value = 0
+        report.value = state
+      }
+    }
+    catch {
+      // An older report still expires on its original deadline.
+    }
+    if (!disposed)
+      timer = setTimeout(poll, 12000)
+  }
+  void poll()
+  const clock = setInterval(() => {
+    if (!report.value)
+      return
+    elapsed.value = performance.now() - received
+    if (elapsed.value >= report.value.remaining)
+      report.value = null
+  }, 1000)
+  cleanup(() => {
+    disposed = true
+    clearTimeout(timer)
+    clearInterval(clock)
+    report.value = null
+  })
+}, { immediate: true })
+const status = computed(() => report.value?.state === 'paused'
+  ? 'PAUSED'
+  : report.value
+    ? 'LIVE'
+    : now.value?.reports
+      ? 'QUIET'
+      : 'APPLE MUSIC')
+const position = computed(() => {
+  const t = report.value
+  if (!t || t.position == null)
+    return null
+  return Math.min(t.duration ?? Infinity, t.position + (t.state === 'playing'
+    ? elapsed.value
+    : 0))
+})
+function stamp(ms: number) {
+  return `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
+}
 
 const sky = computed(() => {
   const w = now.value?.weather
@@ -125,43 +180,39 @@ function rounded(value: number | null) {
 
       <div class="win p audio">
         <div class="wbar">
-          <span>Audio intercept</span><span class="grow" /><span class="meta">{{ now?.song ? 'LIVE' : now?.admin ? 'QUIET' : '' }}</span>
+          <span>Audio intercept</span><span class="grow" /><span class="meta">{{ status }}</span>
         </div>
         <div class="bd">
-          <template v-if="now?.admin">
-            <div class="line ell" :title="now.song ? `${now.song.title}${now.song.artist ? ` — ${now.song.artist}` : ''}` : undefined">
-              <template v-if="now.song">
-                <b>NOW ·</b> {{ now.song.title }}<template v-if="now.song.artist">
-                  — {{ now.song.artist }}
-                </template>
+          <div class="line ell" aria-live="polite">
+            <template v-if="report">
+              <b>{{ status === 'PAUSED' ? 'PAUSED' : 'NOW' }} ·</b> {{ report.title }}<template v-if="report.artist">
+                — {{ report.artist }}
               </template>
-              <template v-else>
-                SILENCE ON THE LINE
-              </template>
-            </div>
-            <div class="meter" :class="{ on: !!now.song }" aria-hidden="true">
-              <i v-for="(b, i) in BARS" :key="i" :style="{ '--d': b.d, '--o': b.o }" />
-            </div>
-          </template>
-          <div v-else class="wait line">
-            {{ wait }}
+            </template>
+            <template v-else-if="status === 'QUIET'">
+              SILENCE ON THE LINE
+            </template>
+            <template v-else>
+              {{ playlist?.name || (now ? 'PLAYLIST UNAVAILABLE' : wait) }}
+            </template>
           </div>
-          <template v-if="likes">
-            <!-- a sleeve is only a picture: the frame that locks onto it names the song at once -->
+          <template v-if="playlist">
             <div class="sleeves">
-              <a v-for="t in sleeves" :key="t.title + t.href" :href="t.href" target="_blank" rel="noopener" class="sl ph" :title="`${t.title}${t.artist ? ` — ${t.artist}` : ''}`" :aria-label="`${t.title} on Spotify`" :data-lock="t.title">
-                <img v-if="t.cover" loading="lazy" :src="t.cover" alt="" width="56" height="56" class="no-preview">
+              <a v-for="(t, i) in playlist.tracks" :key="i + t.href" :href="t.href" target="_blank" rel="noopener" class="sl ph" :title="t.title" :aria-label="`${t.title} · Apple Music`" :data-lock="t.title">
+                <img v-if="t.cover" loading="lazy" :src="t.cover" alt="" width="48" height="48" class="no-preview">
+                <span v-else class="ell">{{ t.title }}</span>
               </a>
             </div>
-            <p class="cap">
-              <a :href="spotify('playlist', likes.id)" target="_blank" rel="noopener">{{ likes.total }} songs the admin kept</a>
-              <template v-if="lake">
-                · also: <a :href="spotify('playlist', lake.id)" target="_blank" rel="noopener">Lake, the soundtrack</a>
-              </template>
-            </p>
           </template>
-          <div v-else class="sleeves" aria-hidden="true">
-            <span v-for="i in 8" :key="i" class="sl ph" />
+          <div class="cap">
+            <a v-if="playlist" :href="playlist.url" target="_blank" rel="noopener" :title="playlist.name">Apple Music ↗</a>
+            <template v-if="position != null">
+              <span>{{ stamp(position) }}</span>
+              <template v-if="report?.duration">
+                <progress :value="position" :max="report.duration" aria-label="Track progress" />
+                <span>{{ stamp(report.duration) }}</span>
+              </template>
+            </template>
           </div>
         </div>
       </div>
@@ -401,7 +452,7 @@ function rounded(value: number | null) {
   font-size: 11px;
   white-space: nowrap;
 }
-/* audio: the line, our own level meter, the latest sleeves */
+/* audio: playback status and the first twelve Apple Music tracks */
 .audio .bd {
   display: flex;
   flex-direction: column;
@@ -413,57 +464,58 @@ function rounded(value: number | null) {
 .line b {
   font-weight: 600;
 }
-.wait.line {
-  height: 18px;
-  place-items: center start;
-  padding-left: 8px;
-}
-.meter {
-  margin-top: 10px;
-  height: 22px;
-  flex: none;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-}
-.meter i {
-  width: 6px;
-  height: 100%;
-  background: var(--color-text);
-  transform: scaleY(0.08);
-  transform-origin: bottom;
-}
-.meter.on i {
-  animation: level var(--d) var(--o) ease-in-out infinite alternate;
-}
-.watch.still .meter i,
 .watch.still .ab {
   animation-play-state: paused;
 }
-@keyframes level {
-  0% {
-    transform: scaleY(0.15);
-  }
-  100% {
-    transform: scaleY(1);
-  }
-}
 .sleeves {
-  margin-top: 14px;
+  margin-top: 8px;
   display: grid;
-  grid-template-columns: repeat(8, 56px);
+  grid-template-columns: repeat(6, 48px);
   gap: 8px;
-  flex: none;
 }
 .sl {
-  width: 56px;
-  height: 56px;
-  display: block;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  align-items: center;
+}
+.sl img {
+  width: 100%;
+  height: 100%;
+}
+.cap progress {
+  flex: 1;
+  min-width: 0;
+  height: 4px;
+  border: 0;
+  appearance: none;
+  background: var(--edge-lo);
+}
+.cap progress::-webkit-progress-bar {
+  background: var(--edge-lo);
+}
+.cap progress::-webkit-progress-value {
+  background: var(--color-text);
+}
+.cap progress::-moz-progress-bar {
+  background: var(--color-text);
 }
 .cap {
-  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
   font-size: 11px;
   color: var(--color-text-secondary);
+}
+.cap a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  line-height: 44px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .cap a,
 .cal .festival,
@@ -603,12 +655,8 @@ function rounded(value: number | null) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab.on,
-  .meter.on i {
+  .ab.on {
     animation: none;
-  }
-  .meter.on i {
-    transform: scaleY(0.6);
   }
 }
 @media (max-width: 1100px) {
@@ -640,12 +688,11 @@ function rounded(value: number | null) {
     height: 272px;
   }
   .sleeves {
-    grid-template-columns: repeat(4, 56px);
+    grid-template-columns: repeat(4, 48px);
   }
 }
 /* links in the readouts get a finger's height without moving the lines, on a touch screen of any width */
 @media (max-width: 720px), (pointer: coarse) {
-  .cap a,
   .fine a {
     display: inline-block;
     padding: 13px 0;

@@ -7,11 +7,13 @@ import * as daily from '../../api/daily/index.js'
 import media from '../../api/daily/media.js'
 import * as replyMedia from '../../api/daily/reply-media.js'
 import * as now from '../../api/now.js'
+import * as playback from '../../api/playback.js'
 
 type Handler = (request: Request) => Promise<Response>
 
 const routes: Record<string, Partial<Record<string, Handler>>> = {
   '/api/ask': { POST: ask.POST },
+  '/api/playback': { GET: playback.GET, POST: playback.POST },
   '/api/now': { GET: now.GET },
   '/api/daily': { GET: daily.GET },
   '/api/daily/feed': { GET: feed.GET },
@@ -42,6 +44,7 @@ export const config = {
   path: [
     '/api/ask',
     '/api/now',
+    '/api/playback',
     '/api/daily',
     '/api/daily/feed',
     '/api/daily/comments',
