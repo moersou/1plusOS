@@ -70,3 +70,18 @@ it('advances playing tracks, freezes pauses, clears stopped tracks and expires s
   assert.equal(await read(), null)
   mock.restoreAll()
 })
+
+it('accepts copied REST configuration and never echoes upstream secrets on failures', async () => {
+  process.env.UPSTASH_REDIS_REST_URL = 'UPSTASH_REDIS_REST_URL="https://example.upstash.io"'
+  assert.equal((await GET()).headers.get('x-playback-error'), 'missing-token')
+  process.env.UPSTASH_REDIS_REST_TOKEN = '"test-secret"'
+  mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.equal(url, 'https://example.upstash.io')
+    assert.equal(new Headers(init.headers).get('authorization'), 'Bearer test-secret')
+    return new Response('test-secret', { status: 401 })
+  })
+  const response = await GET()
+  assert.equal(response.status, 503)
+  assert.equal(response.headers.get('x-playback-error'), 'authentication')
+  assert.equal(await response.text(), '')
+})
