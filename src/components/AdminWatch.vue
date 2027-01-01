@@ -27,6 +27,12 @@ const DOGS = [
 ]
 const playlist = computed(() => now.value?.playlist)
 
+// These bars indicate playback, not audio amplitude. Keep a fixed pattern across renders.
+const bars = Array.from({ length: 18 }, (_, i) => ({
+  animationDuration: `${420 + (i * 7 % 5) * 90}ms`,
+  animationDelay: `${-(i * 13 % 9) * 70}ms`,
+}))
+
 const report = shallowRef<{ title: string, artist: string, state: 'playing' | 'paused', duration: number | null, position: number | null, remaining: number } | null>(null)
 const elapsed = ref(0)
 const visible = useDocumentVisibility()
@@ -77,9 +83,7 @@ const status = computed(() => report.value?.state === 'paused'
   ? 'PAUSED'
   : report.value
     ? 'LIVE'
-    : now.value?.reports
-      ? 'QUIET'
-      : 'APPLE MUSIC')
+    : 'QUIET')
 const position = computed(() => {
   const t = report.value
   if (!t || t.position == null)
@@ -89,7 +93,7 @@ const position = computed(() => {
     : 0))
 })
 function stamp(ms: number) {
-  return `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
+  return `${String(Math.floor(ms / 60000)).padStart(2, '0')}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
 }
 
 const sky = computed(() => {
@@ -189,31 +193,37 @@ function rounded(value: number | null) {
                 — {{ report.artist }}
               </template>
             </template>
-            <template v-else-if="status === 'QUIET'">
+            <template v-else>
               SILENCE ON THE LINE
             </template>
-            <template v-else>
-              {{ playlist?.name || (now ? 'PLAYLIST UNAVAILABLE' : wait) }}
-            </template>
+          </div>
+          <div class="signal">
+            <div class="meter" :class="{ live: status === 'LIVE' }" aria-hidden="true">
+              <i v-for="(style, i) in bars" :key="i" :style="style" />
+            </div>
+            <div v-if="position != null" class="timeline">
+              <span>{{ stamp(position) }}</span>
+              <template v-if="report?.duration">
+                <div class="track-progress" role="progressbar" aria-label="Track progress" :aria-valuenow="position" :aria-valuemax="report.duration" :aria-valuetext="`${stamp(position)} / ${stamp(report.duration)}`">
+                  <div :style="{ width: `${position / report.duration * 100}%` }" />
+                </div>
+                <span>{{ stamp(report.duration) }}</span>
+              </template>
+            </div>
           </div>
           <template v-if="playlist">
             <div class="sleeves">
-              <a v-for="(t, i) in playlist.tracks" :key="i + t.href" :href="t.href" target="_blank" rel="noopener" class="sl ph" :title="t.title" :aria-label="`${t.title} · Apple Music`" :data-lock="t.title">
-                <img v-if="t.cover" loading="lazy" :src="t.cover" alt="" width="48" height="48" class="no-preview">
+              <a v-for="(t, i) in playlist.tracks.slice(0, 8)" :key="i + t.href" :href="t.href" target="_blank" rel="noopener" class="sl ph" :title="t.title" :aria-label="`${t.title} · Apple Music`" :data-lock="t.title">
+                <img v-if="t.cover" loading="lazy" :src="t.cover" alt="" width="56" height="56" class="no-preview">
                 <span v-else class="ell">{{ t.title }}</span>
               </a>
             </div>
+            <a class="cap" :href="playlist.url" target="_blank" rel="noopener" :title="playlist.name">
+              <span>{{ playlist.total ?? playlist.tracks.length }} songs the admin kept</span>
+              <span aria-hidden="true" class="separator">·</span>
+              <span>Open in Apple Music</span>
+            </a>
           </template>
-          <div class="cap">
-            <a v-if="playlist" :href="playlist.url" target="_blank" rel="noopener" :title="playlist.name">Apple Music ↗</a>
-            <template v-if="position != null">
-              <span>{{ stamp(position) }}</span>
-              <template v-if="report?.duration">
-                <progress :value="position" :max="report.duration" aria-label="Track progress" />
-                <span>{{ stamp(report.duration) }}</span>
-              </template>
-            </template>
-          </div>
         </div>
       </div>
 
@@ -452,8 +462,9 @@ function rounded(value: number | null) {
   font-size: 11px;
   white-space: nowrap;
 }
-/* audio: playback status and the first twelve Apple Music tracks */
+/* audio: playback status and the first eight Apple Music tracks */
 .audio .bd {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
 }
@@ -464,60 +475,128 @@ function rounded(value: number | null) {
 .line b {
   font-weight: 600;
 }
+.signal {
+  margin-top: 10px;
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 23px;
+  max-width: 504px;
+}
+.meter {
+  display: flex;
+  width: 159px;
+  gap: 3px;
+  height: 100%;
+}
+.meter i {
+  flex: 1;
+  background: var(--color-text);
+  transform: scaleY(0.08);
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .meter.live i {
+    animation-name: level;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+    animation-timing-function: ease-in-out;
+  }
+}
+.watch.still .meter i,
 .watch.still .ab {
   animation-play-state: paused;
 }
+@keyframes level {
+  from {
+    transform: scaleY(0.15);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.timeline {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  line-height: 13px;
+}
+.track-progress {
+  flex: 1;
+  height: 3px;
+  background: color-mix(in srgb, var(--color-text) 30%, transparent);
+}
+.track-progress > div {
+  position: relative;
+  height: 100%;
+  background: var(--color-text);
+}
+.track-progress > div::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: -3px;
+  width: 3px;
+  height: 9px;
+  background: var(--color-text);
+}
 .sleeves {
-  margin-top: 8px;
+  margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(6, 48px);
+  grid-template-columns: repeat(8, minmax(44px, 56px));
   gap: 8px;
 }
 .sl {
-  width: 48px;
-  height: 48px;
+  aspect-ratio: 1;
   display: grid;
   align-items: center;
+  min-width: 0;
 }
 .sl img {
   width: 100%;
   height: 100%;
 }
-.cap progress {
-  flex: 1;
-  min-width: 0;
-  height: 4px;
-  border: 0;
-  appearance: none;
-  background: var(--edge-lo);
-}
-.cap progress::-webkit-progress-bar {
-  background: var(--edge-lo);
-}
-.cap progress::-webkit-progress-value {
-  background: var(--color-text);
-}
-.cap progress::-moz-progress-bar {
-  background: var(--color-text);
-}
 .cap {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 0;
+  align-content: center;
+  column-gap: 8px;
+  width: fit-content;
+  min-height: 44px;
   font-size: 11px;
+  text-decoration: none;
+}
+.cap .separator {
   color: var(--color-text-secondary);
 }
-.cap a {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  line-height: 44px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@container (max-width: 407px) {
+  .sleeves {
+    grid-template-columns: repeat(4, minmax(44px, 56px));
+  }
+  .signal {
+    gap: 12px;
+  }
+  .meter {
+    width: 38%;
+    gap: 2px;
+  }
+  .timeline {
+    gap: 6px;
+  }
+  .cap {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+  }
+  .cap .separator {
+    display: none;
+  }
 }
-.cap a,
+.cap span:not(.separator),
 .cal .festival,
 .by,
 .fine a {
@@ -686,9 +765,6 @@ function rounded(value: number | null) {
   }
   .audio .bd {
     height: 272px;
-  }
-  .sleeves {
-    grid-template-columns: repeat(4, 48px);
   }
 }
 /* links in the readouts get a finger's height without moving the lines, on a touch screen of any width */

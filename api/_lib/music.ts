@@ -33,6 +33,9 @@ export function parsePlaylist(html: string, url: string) {
     ? {
         name: label(data.name),
         url,
+        total: Number.isSafeInteger(data.numTracks) && data.numTracks >= data.track.length
+          ? data.numTracks
+          : data.track.length,
         tracks,
       }
     : null

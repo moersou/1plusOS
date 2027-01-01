@@ -96,6 +96,7 @@ const home = {
 const records = {
   '@type': 'MusicPlaylist',
   'name': 'Library',
+  'numTracks': 99,
   'track': Array.from({ length: 30 }, (_, i) => ({
     name: `Song ${i}`,
     url: `https://music.apple.com/cn/song/test/${i}`,
@@ -245,6 +246,7 @@ describe('GET /api/now', () => {
       'playlist',
       'playlist.url',
       'playlist.name',
+      'playlist.total',
       'playlist.tracks',
       ...['title', 'href', 'cover'].map(f => `playlist.tracks.[]${f}`),
     ])
@@ -272,6 +274,7 @@ describe('GET /api/now', () => {
     assert.equal(now.weather.cloud, 4)
     assert.equal(now.days.next.length, 2)
     assert.ok(now.days.next.every((d: { url: string }) => d.url.startsWith('https://www.gov.cn/')))
+    assert.equal(now.playlist.total, 99)
     assert.equal(now.playlist.tracks.length, 12)
     assert.equal(now.playlist.tracks[11].href, 'https://music.apple.com/cn/song/test/11')
     assert.equal(now.playlist.tracks[0].cover, 'https://is1-ssl.mzstatic.com/image/thumb/test/160x160bb.jpg')
