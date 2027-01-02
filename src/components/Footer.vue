@@ -13,7 +13,9 @@ const WipeClock = later(() => import('./WipeClock.vue'))
 <template>
   <footer class="sect foot copyright">
     <div class="l">
-      <p>Every record here is kept. That is how it remembers.</p>
+      <p class="motto">
+        Every record here is kept. That is how it remembers.
+      </p>
       <div class="legal">
         <p><a class="a" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> · {{ SITE_YEAR }}–present © <span class="by">Neil</span></p>
         <span class="fc"><FindsCount /></span>
@@ -25,7 +27,7 @@ const WipeClock = later(() => import('./WipeClock.vue'))
           Printouts
         </RouterLink> · Memory compression in <span class="wc"><WipeClock /></span>
       </p>
-      <p class="credit">
+      <p class="credit map-credit">
         Map of Chongqing <a class="a" href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors (ODbL)</a>
       </p>
       <p v-if="showFiles" class="credit">
@@ -47,6 +49,11 @@ const WipeClock = later(() => import('./WipeClock.vue'))
 <style>
 .foot .l {
   min-width: 0;
+}
+/* Borrow space from the top padding without shifting the links below. */
+.foot .motto {
+  position: relative;
+  top: -12px;
 }
 /* as wide and tall as the tally's button: "· Anomalies 00/00" in its type, a thumb tall where touch is */
 .foot .fc {
@@ -86,32 +93,83 @@ const WipeClock = later(() => import('./WipeClock.vue'))
 .foot .credit {
   font: var(--type-label);
 }
+@media (min-width: 481px) {
+  .foot .l,
+  .foot nav {
+    font: 400 13px/20px var(--font-body);
+  }
+  .foot .l p,
+  .foot .fc .anom {
+    font: inherit;
+  }
+  .foot .legal,
+  .foot .legal + .wipe,
+  .foot .l .credit {
+    margin-top: 4px;
+  }
+  .foot .fc,
+  .foot .wc {
+    font-family: var(--font-mono);
+  }
+  .foot .fc {
+    font-size: inherit;
+    vertical-align: baseline;
+    margin-inline-start: 0.35em;
+  }
+  /* Keep the same text baseline while the tally button loads. */
+  .foot .fc::before {
+    content: '\200B';
+  }
+}
 @media (max-width: 480px) {
+  .foot .motto {
+    top: -8px;
+  }
   .foot .l {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
+    font: 400 12px/18px var(--font-body);
+  }
+  .foot .l :is(p, .fc, .anom) {
+    font: inherit;
+  }
+  .foot .l .fc {
+    order: 1;
+    align-self: flex-start;
+    min-height: 18px;
+    margin-top: 4px;
+    display: flex;
   }
   .foot .legal {
     display: contents;
   }
   .foot .legal p {
     order: 3;
-  }
-  .foot .legal + .wipe {
-    order: 1;
     margin-top: 4px;
   }
-  .foot .fc {
+  .foot .legal + .wipe {
     order: 2;
-    align-self: flex-start;
+    margin-top: 0;
+    letter-spacing: 0.03em;
   }
   .foot .credit {
     order: 4;
     margin-top: 0;
   }
-  .foot .credit + .credit {
-    margin-top: 0;
+  .foot .map-credit {
+    order: 5;
+  }
+}
+@media (max-width: 480px) and (pointer: coarse) {
+  .foot .l .fc,
+  .foot .wipe .a {
+    min-height: var(--ctl-touch);
+  }
+  .foot .wipe .a {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
   }
 }
 .no-copyright ~ .copyright,
